@@ -2709,15 +2709,18 @@ function renderShare() {
   }
   rows.sort((a, b) => (a.r.updatedAt || 0) - (b.r.updatedAt || 0));
   const myTotal = mine.reduce((s, r) => s + (r.type === 'expense' ? r.amount : 0), 0);
-  const items = rows.map((x) => `
-    <div class="tl-row">
-      <span class="tl-ava ${x.who}">${x.who === 'me' ? '🙂' : esc(settings.friendAvatar)}</span>
-      <span class="tl-mid">
-        <span class="tl-line1">${esc(x.r.catIcon)} ${esc(x.r.catName)}${x.r.note ? ` <em>${esc(x.r.note)}</em>` : ''}</span>
-        <span class="tl-line2">${mode === 'week' ? x.r.date.slice(5).replace('-', '月') + '日' : ''} ${hhmm(x.r.updatedAt)} · ${x.who === 'me' ? '我' : esc(settings.friendName)}</span>
-      </span>
-      <span class="tl-amt ${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</span>
-    </div>`).join('') || '<div class="dp-empty">这段时间两个人都还没记账</div>';
+  const items = rows.map((x) => {
+    const card = `<div class="tl2-card">
+      <div class="tl2-l1">${esc(x.r.catIcon)} ${esc(x.r.catName)}${x.r.note ? ` <em>${esc(x.r.note)}</em>` : ''}</div>
+      <div class="tl2-l2"><b class="${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</b> · ${x.who === 'me' ? '我' : esc(settings.friendName)}</div>
+    </div>`;
+    const timeTxt = mode === 'week' ? `${x.r.date.slice(5).replace('-', '/')} ${hhmm(x.r.updatedAt)}` : hhmm(x.r.updatedAt);
+    return `<div class="tl2-row ${x.who}">
+      <div class="tl2-cell left">${x.who === 'me' ? card : ''}</div>
+      <div class="tl2-axis"><span class="tl2-dot"></span><span class="tl2-time">${timeTxt}</span></div>
+      <div class="tl2-cell right">${x.who === 'friend' ? card : ''}</div>
+    </div>`;
+  }).join('') || '<div class="dp-empty">这段时间两个人都还没记账</div>';
   view.innerHTML = `
     <div class="card">
       <div class="tl-head">
@@ -2902,7 +2905,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v93 · 2026-11-30';
+const APP_VER = 'v94 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {

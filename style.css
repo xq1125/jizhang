@@ -636,3 +636,33 @@ canvas { width: 100%; display: block; touch-action: none; }
 }
 .seg-toggle.right .seg-knob { transform: translateX(40px); }
 .seg-opt.on { color: #fff; }
+
+/* ---------- 共享中轴线时间轴 ---------- */
+.tl2-row { display: flex; align-items: stretch; }
+.tl2-cell { flex: 1; min-width: 0; padding: 5px 12px 5px 0; display: flex; justify-content: flex-end; }
+.tl2-cell.right { padding: 5px 0 5px 12px; justify-content: flex-start; }
+.tl2-card {
+  max-width: 100%; background: var(--chip); border-radius: 12px; padding: 8px 11px;
+  font-size: 12.5px; overflow: hidden;
+}
+.tl2-row.me .tl2-card { background: #e8f2ff; }
+.tl2-l1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.tl2-l1 em { font-style: normal; color: var(--sub); font-size: 11px; font-weight: 400; }
+.tl2-l2 { margin-top: 3px; font-size: 11px; color: var(--sub); }
+.tl2-l2 b { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tl2-l2 b.income { color: var(--income); }
+.tl2-axis {
+  width: 74px; flex: none; display: flex; flex-direction: column; align-items: center; position: relative;
+}
+.tl2-axis::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+  background: var(--line); transform: translateX(-50%);
+}
+.tl2-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--primary);
+  margin-top: 12px; position: relative; z-index: 1; box-shadow: 0 0 0 3px var(--bg);
+}
+.tl2-time {
+  font-size: 10px; color: var(--sub); position: relative; z-index: 1;
+  background: var(--bg); padding: 2px 4px; margin-top: 3px; white-space: nowrap;
+}
