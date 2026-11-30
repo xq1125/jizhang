@@ -2720,9 +2720,25 @@ function renderStats() {
   pie.addEventListener('mousemove', (e) => showPie(e.clientX, e.clientY));
   pie.addEventListener('mouseup', hidePie);
   pie.addEventListener('mouseleave', hidePie);
-  pie.addEventListener('touchstart', (e) => { e.preventDefault(); showPie(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
-  pie.addEventListener('touchmove', (e) => { e.preventDefault(); showPie(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+  /* 只有手指落在彩色圆环带上才拦截并高亮；环外空白不拦截，页面正常滚动 */
+  const inRing = (clientX, clientY) => {
+    const rect = pie.getBoundingClientRect();
+    const x = clientX - rect.left - pieSize / 2;
+    const y = clientY - rect.top - pieSize / 2;
+    const dist = Math.hypot(x, y);
+    return dist <= pieSize * 0.46 && dist >= pieSize * 0.30;
+  };
+  pie.addEventListener('touchstart', (e) => {
+    if (!inRing(e.touches[0].clientX, e.touches[0].clientY)) { hidePie(); return; }
+    showPie(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  pie.addEventListener('touchmove', (e) => {
+    if (!inRing(e.touches[0].clientX, e.touches[0].clientY) || !e.cancelable) { hidePie(); return; }
+    e.preventDefault();
+    showPie(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
   pie.addEventListener('touchend', hidePie);
+  pie.addEventListener('pointercancel', hidePie);
 
   const bars = view.querySelector('#bars');
   const W = Math.max(200, (view.clientWidth || 360) - 60);
@@ -3228,7 +3244,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v123 · 2026-11-30';
+const APP_VER = 'v124 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
