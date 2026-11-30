@@ -580,13 +580,12 @@ function addNewGroup() {
 function deleteGroup(id) {
   const G = state.allLedgers.find((L) => L.id === id && !L.deleted);
   if (!G) return;
-  if (!confirm(`删除分类「${G.name}」？里面的小账本/记录都不会删，只是不再归组。`)) return;
+  if (!confirm(`删除分类「${G.name}」？里面的小账本会变成独立账本显示，记录不会删。`)) return;
   G.deleted = true;
   G.updatedAt = Date.now();
-  if (G.kind === 'ledger') {
-    for (const L of state.allLedgers) {
-      if (L.group === G.id) { delete L.group; L.updatedAt = Date.now(); }
-    }
+  const gkey = groupKeyFor(id);
+  for (const L of state.allLedgers) {
+    if (L.group === gkey || L.group === G.id) { delete L.group; L.updatedAt = Date.now(); }
   }
   if (state.ledgerId === id) state.ledgerId = 'main';
   persist();
@@ -624,9 +623,9 @@ const VIRTUAL_OTHERS = 'virtual-others';
 const TRAVEL_IDS = ['imp-jp', 'imp-jd', 'imp-whqd', 'imp-cs', 'imp-xn', 'imp-ly', 'imp-cx'];
 const OFFLINE_IDS = ['imp-xq66', 'imp-xq1121'];
 const OTHERS_IDS = ['imp-bday'];
-function isTravel(L) { return L.group === 'travel' || TRAVEL_IDS.includes(L.id); }
-function isOffline(L) { return L.group === 'offline' || OFFLINE_IDS.includes(L.id); }
-function isOthers(L) { return L.group === 'others' || OTHERS_IDS.includes(L.id); }
+function isTravel(L) { return L.group === 'travel'; }
+function isOffline(L) { return L.group === 'offline'; }
+function isOthers(L) { return L.group === 'others'; }
 /* 账本的记录集合：主账本=所有主账本记录(含带标签的)；小账本=自有记录+主账本里打本账本标签的记录 */
 function recordsOfLedger(L) {
   if (!L) return [];
@@ -937,13 +936,13 @@ function renderLedgers() {
       sfx('tap'); buzz(8); navLedger(b.dataset.ledger);
     };
     const lid = b.dataset.ledger;
-    const deletable = lid !== 'main' && lid !== VIRTUAL_GAMES && lid !== VIRTUAL_TRAVELS
-      && lid !== VIRTUAL_OFFLINE && lid !== VIRTUAL_OTHERS;
+    const deletable = lid !== 'main';
     if (deletable) {
       attachLongPress(b, () => {
         if (b.classList.contains('del-armed')) {
           disarmChip(b);
-          if (lid.startsWith('grp-')) deleteGroup(lid); else deleteLedger(lid);
+          if (lid.startsWith('grp-') || BUILTIN_GROUPS.some((g) => g.id === lid)) deleteGroup(lid);
+          else deleteLedger(lid);
           return;
         }
         el.querySelectorAll('.lchip.del-armed').forEach(disarmChip);
@@ -991,12 +990,12 @@ function openManageGroups() {
     groups.forEach((G, i) => {
       html += `<div class="sheet-item mg-row" data-mgrid="${esc(G.id)}">
         <span class="mg-icon" data-mgicon="${esc(G.id)}">${esc(G.icon)}</span>
-        <span class="mg-name">${esc(G.name)}${G.builtin ? '<em class="mg-tag">内置</em>' : ''}</span>
+        <span class="mg-name">${esc(G.name)}</span>
         <span class="mg-ops">
           <button class="mini mg-move" data-mgup="${esc(G.id)}" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button class="mini mg-move" data-mgdn="${esc(G.id)}" ${i === groups.length - 1 ? 'disabled' : ''}>↓</button>
           <button class="mini" data-mgren="${esc(G.id)}">✏️</button>
-          ${G.builtin ? '' : `<button class="mini danger" data-mgdel="${esc(G.id)}">🗑</button>`}
+          <button class="mini danger" data-mgdel="${esc(G.id)}">🗑</button>
         </span></div>`;
     });
     html += `</div><button class="sheet-cancel" id="mg-close">关闭</button>`;
@@ -2892,7 +2891,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v87 · 2026-11-30';
+const APP_VER = 'v88 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
