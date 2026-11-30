@@ -1571,8 +1571,12 @@ function countAmounts(text) {
   }
   return n;
 }
-function showRecognizeResult(text) {
-  const clean = String(text || '').replace(/\r/g, '');
+/* 从识别文本提取金额候选：关键词式(¥/元/实付…) + 账单行式(行尾带小数±金额) */
+function extractCands(text) {
+  let clean = String(text || '').replace(/\r/g, '');
+  for (let guard = 0; guard < 5 && /(\d),(\d{3})/.test(clean); guard++) {
+    clean = clean.replace(/(\d),(\d{3})/g, '$1$2');
+  }
   const lines = clean.split('\n').map((l) => l.trim()).filter(Boolean);
   const cands = [];
   const seen = new Set();
@@ -1584,7 +1588,7 @@ function showRecognizeResult(text) {
     const pos = clean.slice(0, m.index).split('\n').length - 1;
     let label = '';
     for (let i = pos; i >= Math.max(0, pos - 3) && !label; i--) {
-      const l = (lines[i] || '').replace(/[¥￥\d.,]+\s*$/, '').trim();
+      const l = (lines[i] || '').replace(/[¥￥\d.,+-]+\s*$/, '').trim();
       if (l && l.length >= 2 && !/^[x×*]\d+$/.test(l)) label = l.slice(0, 20);
     }
     const key = amt + '|' + label;
@@ -1592,6 +1596,34 @@ function showRecognizeResult(text) {
     seen.add(key);
     cands.push({ amt, label });
   }
+  const decRe = /([+-]?)(\d+\.\d{1,2})\s*$/;
+  lines.forEach((l, idx) => {
+    const mm = l.match(decRe);
+    if (!mm) return;
+    const amt = mm[2];
+    if (Number(amt) <= 0 || Number(amt) > 1000000) return;
+    let label = l.slice(0, mm.index).replace(/[¥￥\s]+$/, '').trim();
+    if (label.length < 2) {
+      for (let i = idx - 1; i >= Math.max(0, idx - 2) && label.length < 2; i--) {
+        const p = lines[i] || '';
+        if (p && !decRe.test(p) && !/^\d+$/.test(p)) label = p.trim();
+      }
+    }
+    label = label.slice(0, 20);
+    const key = amt + '|' + label;
+    if (seen.has(key)) return;
+    seen.add(key);
+    cands.push({ amt, label });
+  });
+  return cands;
+}
+function countAmounts(text) {
+  return extractCands(text).length;
+}
+function showRecognizeResult(text) {
+  const clean = String(text || '').replace(/\r/g, '');
+  const lines = clean.split('\n').map((l) => l.trim()).filter(Boolean);
+  const cands = extractCands(clean);
   if (!cands.length) {
     const opts = lines.slice(0, 12).map((l, i) => ({ id: 'line' + i, label: l.slice(0, 24) }));
     openSheet('没识别到金额，这是识别出的文字（可选一条手动记）', opts.concat([{ id: '__manual', label: '✏️ 手动填写' }]), '', (id) => {
@@ -3321,7 +3353,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v127 · 2026-11-30';
+const APP_VER = 'v128 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
