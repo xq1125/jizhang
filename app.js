@@ -2361,6 +2361,7 @@ function drawBars(ctx, cols, W, H, hoverIdx) {
 }
 
 const legendState = { exp: false, inc: false };
+const setExpand = { ledgers: false, people: false };
 
 function renderStats() {
   const view = $('#view');
@@ -2858,13 +2859,15 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v83 · 2026-11-30';
+const APP_VER = 'v84 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
   const view = $('#view');
   const lastSync = settings.lastSync ? new Date(settings.lastSync).toLocaleString('zh-CN') : '从未';
-  const ledgerRows = state.ledgers.filter((L) => !L.id.startsWith('grp-') && !L.builtin).map((L) => {
+  const ledgerAll = state.ledgers.filter((L) => !L.id.startsWith('grp-') && !L.builtin);
+  const ledgerShown = setExpand.ledgers ? ledgerAll : ledgerAll.slice(0, 3);
+  const ledgerRows = ledgerShown.map((L) => {
     const n = recordsOfLedger(L).length;
     return `<div class="mrow">
       <span class="mico">${esc(L.icon)}</span>
@@ -2872,6 +2875,7 @@ function renderSettings() {
       ${L.id === 'main' ? '' : `<button class="mini" data-who="${esc(L.id)}">同行人</button><button class="mini" data-ren="${esc(L.id)}">改名</button><button class="mini danger" data-del="${esc(L.id)}">删除</button>`}
     </div>`;
   }).join('');
+  const ledgerMore = ledgerAll.length > 3 ? `<button class="legend-more" data-sexpand="ledgers">${setExpand.ledgers ? '收起 ∧' : '展开其余 ' + (ledgerAll.length - 3) + ' 个 ∨'}</button>` : '';
   const groupRows = customGroups().map((G) => `
     <div class="mrow">
       <span class="mico">${esc(G.icon)}</span>
@@ -2880,13 +2884,16 @@ function renderSettings() {
     : '账本式 · 含 ' + state.ledgers.filter((L) => L.group === G.id).length + ' 个小账本'}</em></span>
       <button class="mini danger" data-gdel="${esc(G.id)}">删除</button>
     </div>`).join('') || '<div class="dp-empty">还没有自定义分类，用顶部"＋ 新分类"创建</div>';
-  const peopleRows = state.allPeople.filter((p) => !p.deleted).map((p) => `
+  const peopleAll = state.allPeople.filter((p) => !p.deleted);
+  const peopleShown = setExpand.people ? peopleAll : peopleAll.slice(0, 3);
+  const peopleRows = peopleShown.map((p) => `
     <div class="mrow">
       <span class="mico">${avatarInner(p)}</span>
       <span class="mname">${esc(p.name)}</span>
       <button class="mini" data-pedit="${esc(p.id)}">编辑</button>
       <button class="mini danger" data-pdel="${esc(p.id)}">删除</button>
     </div>`).join('') || '<div class="dp-empty">还没有同伴，点下面新建</div>';
+  const peopleMore = peopleAll.length > 3 ? `<button class="legend-more" data-sexpand="people">${setExpand.people ? '收起 ∧' : '展开其余 ' + (peopleAll.length - 3) + ' 个 ∨'}</button>` : '';
   initExportState();
   view.innerHTML = `
     <div class="card">
@@ -2910,7 +2917,7 @@ function renderSettings() {
     </div>
     <div class="card">
       <div class="chart-title">账本管理</div>
-      ${ledgerRows}
+      ${ledgerRows}${ledgerMore}
     </div>
     <div class="card">
       <div class="chart-title">分类管理</div>
@@ -2918,7 +2925,7 @@ function renderSettings() {
     </div>
     <div class="card">
       <div class="chart-title">同伴管理</div>
-      ${peopleRows}
+      ${peopleRows}${peopleMore}
       <button class="mini" id="btn-add-person" style="margin-top:8px">＋ 新建同伴（可上传照片头像）</button>
     </div>
     <div class="card">
@@ -3059,6 +3066,9 @@ function renderSettings() {
   view.querySelectorAll('[data-pdel]').forEach((b) => { b.onclick = () => deletePerson(b.dataset.pdel); });
   const bap = view.querySelector('#btn-add-person');
   if (bap) bap.onclick = () => addPerson().then(() => render());
+  view.querySelectorAll('[data-sexpand]').forEach((b) => {
+    b.onclick = () => { setExpand[b.dataset.sexpand] = !setExpand[b.dataset.sexpand]; sfx('tap'); renderSettings(); };
+  });
 }
 
 /* ---------------- 渲染入口 ---------------- */
