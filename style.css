@@ -679,3 +679,12 @@ canvas { width: 100%; display: block; touch-action: none; }
 
 .tl2-reacts span.mine { cursor: pointer; border: 1px dashed transparent; }
 .tl2-reacts span.mine:active { border-color: var(--expense); }
+
+/* ---------- 共享页全屏聊天布局 ---------- */
+#view.share-mode { display: flex; flex-direction: column; }
+#view.share-mode > .card { flex: none; }
+#view.share-mode > .tl2-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.tl2-inner { margin: auto 0; width: 100%; }

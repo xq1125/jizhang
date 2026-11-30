@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -2756,7 +2756,7 @@ function renderShare() {
         <button class="mini" id="tl-refresh">⟳</button>
       </div>
     </div>
-    <div class="card list-card">${items}</div>
+    <div class="card list-card tl2-scroll"><div class="tl2-inner">${items}</div></div>
     <div class="card tl-foot">
       <div class="tl-sum"><span>我 ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(myTotal)}</b></div>
       <div class="tl-sum"><span>${esc(settings.friendName)} ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(friendTotal)}</b></div>
@@ -2976,7 +2976,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v98 · 2026-11-30';
+const APP_VER = 'v99 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3248,6 +3248,8 @@ function renderSettings() {
 /* ---------------- 渲染入口 ---------------- */
 function render() {
   const bareTab = state.tab === 'share' || state.tab === 'set';
+  const mainEl = $('#view');
+  if (mainEl) mainEl.classList.toggle('share-mode', state.tab === 'share');
   const tb = document.querySelector('.topbar');
   if (tb) tb.style.display = bareTab ? 'none' : '';
   const lr = $('#ledger-row');
