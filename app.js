@@ -2845,7 +2845,7 @@ function renderShare() {
     <div class="card list-card tl2-scroll"><div class="tl2-inner">${items}</div></div>
     <div class="card tl-foot">
       <div class="tl-sum"><span>我 ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(myTotal)}</b></div>
-      <div class="tl-sum mid"><button class="mini" id="tl-edit">⚙️</button><span>合计</span><b class="total-b">¥${fmt(myTotal + friendTotal)}</b></div>
+      <div class="tl-sum mid"><button class="mini" id="tl-edit">⚙️</button></div>
       <div class="tl-sum"><span>${esc(fr.name)} ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(friendTotal)}</b></div>
     </div>`;
   const shift = (d) => {
@@ -3060,7 +3060,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v100 · 2026-11-30';
+const APP_VER = 'v101 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
