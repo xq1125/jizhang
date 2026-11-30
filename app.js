@@ -1797,18 +1797,23 @@ function deleteCategory(id, redraw) {
   if (!c) return;
   const n = state.allRecords.filter((r) => !r.deleted && r.catId === id).length;
   if (n) {
-    toast(`「${c.name}」还有 ${n} 条记录在用，不能删（可改名/换图标）`, true);
     sfx('error');
+    buzz([30, 50, 30]);
+    if (!confirm(`⚠️ 「${c.name}」下有 ${n} 条记录！\n删除后记录仍显示该分类名，分类进垃圾箱保留 30 天。\n第一次确认：继续？`)) return;
+    if (!confirm(`第二次确认：真的要删除「${c.name}」吗？\n30 天内可在 设置→分类回收站 恢复。`)) return;
+    buzz([30, 50, 30]);
+  } else if (!confirm(`删除分类「${c.name}」？（30 天内可在回收站恢复）`)) {
     return;
   }
-  if (!confirm(`删除分类「${c.name}」？`)) return;
   c.deleted = true;
+  c.trash = true;
+  c.deletedAt = Date.now();
   c.updatedAt = Date.now();
   persist();
   reload();
   scheduleSync();
   if (redraw) redraw();
-  toast('已删除分类');
+  toast(n ? `已删除，${n} 条记录保留原分类名，30 天内可恢复` : '已删除，30 天内可在回收站恢复');
 }
 
 function addCategoryType(type, redraw) {
@@ -2897,7 +2902,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v91 · 2026-11-30';
+const APP_VER = 'v92 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -2932,6 +2937,18 @@ function renderSettings() {
       <button class="mini danger" data-pdel="${esc(p.id)}">删除</button>
     </div>`).join('') || '<div class="dp-empty">还没有同伴，点下面新建</div>';
   const peopleMore = peopleAll.length > 3 ? `<button class="legend-more" data-sexpand="people">${setExpand.people ? '收起 ∧' : '展开其余 ' + (peopleAll.length - 3) + ' 个 ∨'}</button>` : '';
+  const trashCats = state.allCategories
+    .filter((x) => x.deleted && x.trash && x.deletedAt && Date.now() - x.deletedAt < 30 * 864e5)
+    .sort((a, b) => b.deletedAt - a.deletedAt);
+  const trashRows = trashCats.map((x) => {
+    const days = Math.max(1, Math.ceil(30 - (Date.now() - x.deletedAt) / 864e5));
+    const n = state.allRecords.filter((r) => !r.deleted && r.catId === x.id).length;
+    return `<div class="mrow">
+      <span class="mico">${esc(x.icon)}</span>
+      <span class="mname">${esc(x.name)}<em>${n} 条记录 · ${days} 天后清除</em></span>
+      <button class="mini" data-crest="${esc(x.id)}">恢复</button>
+    </div>`;
+  }).join('') || '<div class="dp-empty">回收站是空的</div>';
   initExportState();
   view.innerHTML = `
     <div class="card">
@@ -2965,6 +2982,10 @@ function renderSettings() {
       <div class="chart-title">同伴管理</div>
       ${peopleRows}${peopleMore}
       <button class="mini" id="btn-add-person" style="margin-top:8px">＋ 新建同伴（可上传照片头像）</button>
+    </div>
+    <div class="card">
+      <div class="chart-title">分类回收站</div>
+      ${trashRows}
     </div>
     <div class="card">
       <div class="chart-title">导出账单</div>
@@ -3106,6 +3127,22 @@ function renderSettings() {
   if (bap) bap.onclick = () => addPerson().then(() => render());
   view.querySelectorAll('[data-sexpand]').forEach((b) => {
     b.onclick = () => { setExpand[b.dataset.sexpand] = !setExpand[b.dataset.sexpand]; sfx('tap'); renderSettings(); };
+  });
+  view.querySelectorAll('[data-crest]').forEach((b) => {
+    b.onclick = () => {
+      const c = state.allCategories.find((x) => x.id === b.dataset.crest);
+      if (!c) return;
+      c.deleted = false;
+      delete c.trash;
+      delete c.deletedAt;
+      c.updatedAt = Date.now();
+      persist();
+      reload();
+      scheduleSync();
+      sfx('coin');
+      buzz(15);
+      toast(`已恢复分类「${c.name}」`);
+    };
   });
 }
 
