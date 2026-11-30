@@ -2664,7 +2664,7 @@ function saveProfile() {
   scheduleSync();
   sfx('coin');
   toast('资料已更新，好友同步后可见');
-  renderShare();
+  render();
 }
 function editMyProfile() {
   const pa = String(state.profile.avatar || '🙂');
@@ -2735,7 +2735,7 @@ function bindQqTitle(view) {
 function renderShare() {
   const view = $('#view');
   if (!settings.friendGistId || state.shareEdit) {
-    view.innerHTML = qqTitleHtml({ name: settings.friendName, avatar: settings.friendAvatar, sign: '' }) + `
+    view.innerHTML = `
       <div class="card">
         <div class="chart-title">👥 好友共享时间轴</div>
         <div class="set-help">和好友互发"共享链接"（点下面的按钮生成复制），把对方的链接粘贴进来，这里就会实时显示两个人每一笔花钱的时间轴——谁买的、几点、多少钱、各自花了多少、合计多少。</div>
@@ -2825,7 +2825,7 @@ function renderShare() {
       <div class="tl2-cell right">${x.who === 'friend' ? card : ''}</div>
     </div>`;
   }).join('') || '<div class="dp-empty">这段时间两个人都还没记账</div>';
-  view.innerHTML = qqTitleHtml(fr) + `
+  view.innerHTML = `
     <div class="card">
       <div class="tl-nav">
         <button class="mini" id="tl-prev">‹</button>
@@ -3060,7 +3060,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v101 · 2026-11-30';
+const APP_VER = 'v102 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3330,7 +3330,25 @@ function renderSettings() {
 }
 
 /* ---------------- 渲染入口 ---------------- */
+function renderAcctBar() {
+  const bar = $('#acct-bar');
+  if (!bar) return;
+  const my = state.profile || {};
+  let right = '';
+  if (state.tab === 'share' && settings.friendGistId) {
+    const fp = (shareCache.id === settings.friendGistId && shareCache.data && shareCache.data.profile) || {};
+    const fr = { name: fp.name || settings.friendName, avatar: fp.avatar || settings.friendAvatar, sign: fp.sign || '' };
+    right = `<div class="qt-friend"><div class="qt-info"><div class="qt-name">${esc(fr.name)}</div><div class="qt-sign">${esc(fr.sign)}</div></div><span class="qt-ava">${avaHtml(fr.avatar)}</span></div>`;
+  }
+  bar.innerHTML = `<span class="qt-ava" id="qt-me">${avaHtml(my.avatar)}</span>
+    <div class="qt-info"><div class="qt-name">${esc(my.name || '我')}</div><div class="qt-sign">${esc(my.sign || '点这里写签名')}</div></div>
+    <button class="mini" id="qt-edit">✏️</button>${right}`;
+  const go = () => editMyProfile();
+  bar.querySelector('#qt-me').onclick = go;
+  bar.querySelector('#qt-edit').onclick = go;
+}
 function render() {
+  renderAcctBar();
   const bareTab = state.tab === 'share' || state.tab === 'set';
   const mainEl = $('#view');
   if (mainEl) mainEl.classList.toggle('share-mode', state.tab === 'share');
