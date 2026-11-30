@@ -95,6 +95,9 @@ const state = {
   selDate: todayStr(),
   showForm: false,
   gameSel: null,
+  statsMode: 'month',
+  statsMonth: todayStr().slice(0, 7),
+  statsYear: new Date().getFullYear(),
   period: 'm0',
   catFilter: null,
   search: '',
@@ -377,6 +380,80 @@ function periodStats(p) {
   }
   return { expense: exp, income: inc, net: inc - exp };
 }
+function statsForRange(from, to) {
+  const rs = state.allRecords.filter((r) => !r.deleted && !r.mirror && (r.ledgerId || 'main') === 'main' && r.date >= from && r.date <= to);
+  let expense = 0; let income = 0;
+  const byCat = new Map(); const byMonth = new Map(); const byDay = new Map();
+  for (const r of rs) {
+    if (r.type === 'expense') expense += r.amount; else income += r.amount;
+    const ck = r.catId + '|' + r.type;
+    const c = byCat.get(ck) || { id: r.catId, name: r.catName, icon: r.catIcon, type: r.type, amount: 0, count: 0 };
+    c.amount += r.amount; c.count += 1; byCat.set(ck, c);
+    const mk = r.date.slice(0, 7);
+    const mm = byMonth.get(mk) || { month: mk, expense: 0, income: 0 };
+    if (r.type === 'expense') mm.expense += r.amount; else mm.income += r.amount;
+    byMonth.set(mk, mm);
+    const dd = byDay.get(r.date) || { date: r.date, expense: 0, income: 0 };
+    if (r.type === 'expense') dd.expense += r.amount; else dd.income += r.amount;
+    byDay.set(r.date, dd);
+  }
+  return {
+    expense, income, net: income - expense, count: rs.length,
+    byCategory: Array.from(byCat.values()).sort((a, b) => b.amount - a.amount),
+    byMonth: Array.from(byMonth.values()).sort((a, b) => (a.month < b.month ? -1 : 1)),
+    daily: Array.from(byDay.values()).sort((a, b) => (a.date < b.date ? -1 : 1)),
+    topDay: Array.from(byDay.values()).sort((a, b) => b.expense - a.expense)[0] || null,
+  };
+}
+
+/* 统计页范围：月模式取 statsMonth，年模式取 statsYear */
+function statsPeriodRange() {
+  if (state.statsMode === 'year') return [`${state.statsYear}-01-01`, `${state.statsYear}-12-31`];
+  const y = Number(state.statsMonth.slice(0, 4));
+  const m = Number(state.statsMonth.slice(5, 7));
+  const last = new Date(y, m, 0).getDate();
+  return [`${state.statsMonth}-01`, `${state.statsMonth}-${pad2(last)}`];
+}
+function pickMonthYear(initY, initM, cb) {
+  const ms = monthList();
+  let minY = 2024; let maxY = new Date().getFullYear();
+  if (ms.length) { minY = Number(ms[0].slice(0, 4)); maxY = Math.max(maxY, Number(ms[ms.length - 1].slice(0, 4))); }
+  let selY = initY; let selM = initM;
+  const mask = document.createElement('div');
+  mask.className = 'sheet-mask';
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  mask.appendChild(sheet);
+  document.body.appendChild(mask);
+  requestAnimationFrame(() => mask.classList.add('show'));
+  const close = () => { mask.classList.remove('show'); setTimeout(() => mask.remove(), 200); };
+  mask.onclick = (e) => { if (e.target === mask) close(); };
+  const draw = () => {
+    let yh = '';
+    for (let y = minY; y <= maxY; y++) yh += `<div class="mp-item${y === selY ? ' on' : ''}" data-y="${y}">${y}年</div>`;
+    let mh = '';
+    for (let m = 1; m <= 12; m++) mh += `<div class="mp-item${m === selM ? ' on' : ''}" data-m="${m}">${m}月</div>`;
+    sheet.innerHTML = `<div class="sheet-title">选择年月</div>
+      <div class="mp-body"><div class="mp-col">${yh}</div><div class="mp-col">${mh}</div></div>
+      <div class="sheet-foot"><button class="mini" id="mp-cancel">取消</button>
+      <button class="sheet-ok" id="mp-ok">跳到 ${selY}年${selM}月</button></div>`;
+    sheet.querySelectorAll('[data-y]').forEach((el) => { el.onclick = () => { selY = Number(el.dataset.y); sfx('tap'); draw(); }; });
+    sheet.querySelectorAll('[data-m]').forEach((el) => { el.onclick = () => { selM = Number(el.dataset.m); sfx('tap'); draw(); }; });
+    sheet.querySelector('#mp-cancel').onclick = close;
+    sheet.querySelector('#mp-ok').onclick = () => { close(); sfx('tap'); buzz(10); cb(selY, selM); };
+    const on = sheet.querySelector('.mp-item.on');
+    if (on) on.scrollIntoView({ block: 'center' });
+  };
+  draw();
+}
+function pickYear(initY, cb) {
+  const ms = monthList();
+  let minY = 2024; let maxY = new Date().getFullYear();
+  if (ms.length) { minY = Number(ms[0].slice(0, 4)); maxY = Math.max(maxY, Number(ms[ms.length - 1].slice(0, 4))); }
+  const opts = [];
+  for (let y = minY; y <= maxY; y++) opts.push({ id: String(y), label: `${y}年` });
+  openSheet('选择年份', opts, String(initY), (id) => { sfx('tap'); cb(Number(id)); });
+}
 
 function renderHeader() {
   const main = state.ledgerId === 'main';
@@ -389,24 +466,17 @@ function renderHeader() {
   $('#this-month').style.display = cal ? '' : 'none';
   const grpH = asGroup(state.ledgerId);
   const builtinH = BUILTIN_GROUPS.some((b) => b.id === state.ledgerId);
-  const pr = $('#period-row');
-  if (pr) {
-    if (main) {
-      pr.hidden = false;
-      pr.innerHTML = PERIODS.map(([k, l]) => `<button class="pchip ${state.period === k ? 'on' : ''}" data-period="${k}">${l}</button>`).join('');
-      pr.querySelectorAll('[data-period]').forEach((b) => {
-        b.onclick = () => { state.period = b.dataset.period; sfx('tap'); render(); };
-      });
-    } else {
-      pr.hidden = true;
-      pr.innerHTML = '';
-    }
+  const statsView = main && state.tab === 'stats';
+  let pFrom = ''; let pTo = '';
+  if (statsView) {
+    [pFrom, pTo] = statsPeriodRange();
+    $('.hero-k').textContent = state.statsMode === 'year' ? `${state.statsYear}年支出` : `${Number(state.statsMonth.slice(5, 7))}月支出`;
+  } else {
+    $('.hero-k').textContent = main ? '本月支出'
+      : (grpH ? grpH.name + '总支出'
+        : (builtinH ? groupMeta(state.ledgerId).name + '总支出' : '总支出'));
   }
-  const pLabel = { m0: '本月支出', m1: '上月支出', m2: '上上月支出', y0: '今年支出', y1: '去年支出' };
-  $('.hero-k').textContent = main ? (pLabel[state.period] || '本月支出')
-    : (grpH ? grpH.name + '总支出'
-      : (builtinH ? groupMeta(state.ledgerId).name + '总支出' : '总支出'));
-  const s = main && state.period !== 'm0' ? periodStats(state.period) : state.stats;
+  const s = statsView ? statsForRange(pFrom, pTo) : state.stats;
   setNum($('#sum-expense'), s.expense);
   setNum($('#sum-income'), s.income);
   const net = $('#sum-net');
@@ -415,10 +485,32 @@ function renderHeader() {
   updateSyncChip();
   const hw = $('#hero-who');
   if (hw) {
-    const curL = state.allLedgers.find((L) => L.id === state.ledgerId && !L.deleted);
-    const isSub = curL && curL.id !== 'main';
-    const ids = isSub ? ledgerWhoIds(curL) : [];
-    if (isSub) {
+    if (statsView) {
+      const mLab = `${Number(state.statsMonth.slice(5, 7))}月`;
+      hw.innerHTML = `<div class="hero-period">
+        <button class="pchip ${state.statsMode === 'month' ? 'on' : ''}" id="hp-month">${mLab}</button>
+        <button class="pchip ${state.statsMode === 'year' ? 'on' : ''}" id="hp-year">${state.statsYear}年</button>
+      </div><div class="hp-tip">点切换 · 长按/双击选</div>`;
+      hw.hidden = false;
+      const bm = hw.querySelector('#hp-month');
+      const by = hw.querySelector('#hp-year');
+      const openM = () => pickMonthYear(Number(state.statsMonth.slice(0, 4)), Number(state.statsMonth.slice(5, 7)), (y, m) => {
+        state.statsMonth = `${y}-${pad2(m)}`;
+        state.statsMode = 'month';
+        render();
+      });
+      const openY = () => pickYear(state.statsYear, (y) => { state.statsYear = y; state.statsMode = 'year'; render(); });
+      bm.onclick = () => { if (lpFired) { lpFired = false; return; } state.statsMode = 'month'; sfx('tap'); render(); };
+      by.onclick = () => { if (lpFired) { lpFired = false; return; } state.statsMode = 'year'; sfx('tap'); render(); };
+      bm.ondblclick = openM;
+      by.ondblclick = openY;
+      attachLongPress(bm, openM);
+      attachLongPress(by, openY);
+    } else {
+      const curL = state.allLedgers.find((L) => L.id === state.ledgerId && !L.deleted);
+      const isSub = curL && curL.id !== 'main';
+      const ids = isSub ? ledgerWhoIds(curL) : [];
+      if (isSub) {
       hw.innerHTML = ids.map((id) => { const p = personById(id); return `<span class="hw-item"><span class="avatar" title="${esc(p.name)}">${avatarInner(p)}</span><span class="hw-name">${esc(p.name)}</span></span>`; }).join('')
         + `<span class="hw-ledger">${esc(curL.icon)} ${esc(curL.name)}</span>`;
       hw.onclick = () => openWhoSheet(curL);
@@ -426,6 +518,7 @@ function renderHeader() {
     } else {
       hw.hidden = true;
       hw.innerHTML = '';
+    }
     }
   }
 }
@@ -1417,6 +1510,7 @@ function renderAdd() {
       <div class="dp-head">
         <div class="dp-date">${dayLabel(state.selDate)}</div>
         <div class="dp-sum">支出 ¥${fmt(exp)}${inc > 0 ? ` · 收入 ¥${fmt(inc)}` : ''}</div>
+        <button class="mini" id="dp-month">全月明细 ›</button>
       </div>
       <button class="btn-primary" id="btn-day-add" style="margin:2px 0 12px">✏️ 记一笔</button>
       ${rows || '<div class="dp-empty">这天还没有记录</div>'}
@@ -1453,6 +1547,7 @@ function renderAdd() {
   }
   view.querySelector('#btn-day-add').onclick = () => openForm(null);
   view.querySelector('#btn-photo').onclick = photoCapture;
+  view.querySelector('#dp-month').onclick = () => { sfx('tap'); state.tab = 'list'; render(); };
   view.querySelectorAll('.rrow').forEach((el) => {
     if (el.dataset.tripjump) return;
     el.onclick = () => {
@@ -1976,6 +2071,8 @@ function applyBatchDelete() {
 }
 
 function bindListExtras(view) {
+  const back = view.querySelector('#lt-back');
+  if (back) back.onclick = () => { sfx('tap'); state.tab = 'stats'; render(); };
   const sb = view.querySelector('#lt-search');
   if (sb) {
     sb.onkeydown = (e) => { if (e.key === 'Enter') { state.search = sb.value; render(); } };
@@ -2035,9 +2132,10 @@ function renderList() {
   }
   const ms = state.multiSel;
   const tools = `<div class="list-tools">
+      <button class="mini" id="lt-back">‹ 返回</button>
       <input class="lt-search" id="lt-search" placeholder="🔍 搜备注/分类/金额/日期" value="${esc(state.search || '')}">
-      <button class="mini" id="btn-multi">${ms ? '✕ 退出多选' : '☑ 多选移动'}</button>
-      ${ms ? '<span class="lt-hint">勾选记录，底部统一改日期/账本；点日期头全选当天</span>' : '<span class="lt-hint">长按记录可多选</span>'}
+      <button class="mini" id="btn-multi">${ms ? '✕ 退出多选' : '☑ 多选'}</button>
+      ${ms ? '<span class="lt-hint">勾选后底部改日期/账本</span>' : '<span class="lt-hint">长按记录可多选</span>'}
     </div>`;
   if (!recs.length) {
     view.innerHTML = tools + filterBar + `<div class="empty"><span class="big">🗒️</span>${
@@ -2277,8 +2375,11 @@ const legendState = { exp: false, inc: false };
 
 function renderStats() {
   const view = $('#view');
-  const s = state.stats;
   const main = state.ledgerId === 'main';
+  let pFrom = ''; let pTo = '';
+  if (main) [pFrom, pTo] = statsPeriodRange();
+  const isYear = main && state.statsMode === 'year';
+  const s = main ? statsForRange(pFrom, pTo) : state.stats;
   const grpS = asGroup(state.ledgerId);
   const expCats = state.ledgerId === VIRTUAL_GAMES
     ? gameGroups().map((g) => ({ name: g.name, icon: '🎮', type: 'expense', amount: g.amount, count: g.count }))
@@ -2329,21 +2430,43 @@ function renderStats() {
 
   view.innerHTML = `
     <div class="card">
-      <div class="chart-title">支出分类占比</div>
+      <div class="chart-title st-title">支出分类占比<button class="mini" id="st-list">📋 看明细 ›</button></div>
       <div class="pie-wrap">
         <canvas id="pie"></canvas>
         <div class="legend">${legend(expCats, s.expense, "exp")}</div>
       </div>
     </div>
     <div class="card">
-      <div class="chart-title">${main ? '每日' : '月度'}收支（<span style="color:#e5484d">■ 支出</span> / <span style="color:#30a46c">■ 收入</span>）</div>
+      <div class="chart-title">${main ? (isYear ? '月度' : '每日') : '月度'}收支（<span style="color:#e5484d">■ 支出</span> / <span style="color:#30a46c">■ 收入</span>）</div>
       <canvas id="bars"></canvas>
     </div>
+    ${isYear ? `<div class="card">
+      <div class="chart-title">📅 ${state.statsYear} 年度总结</div>
+      <div class="sum-grid">
+        <div><span>总支出</span><b>¥${fmt(s.expense)}</b></div>
+        <div><span>总收入</span><b>¥${fmt(s.income)}</b></div>
+        <div><span>净结余</span><b>¥${fmt(s.net)}</b></div>
+        <div><span>记账笔数</span><b>${s.count} 笔</b></div>
+        <div><span>月均支出</span><b>¥${fmt(Math.round(s.expense / 12))}</b></div>
+        <div><span>最贵的一月</span><b>${s.byMonth.length ? (() => { const t = s.byMonth.slice().sort((a, b) => b.expense - a.expense)[0]; return t.month.replace('-', '年') + '月 ¥' + fmt(t.expense); })() : '—'}</b></div>
+        <div><span>最大分类</span><b>${s.byCategory[0] ? s.byCategory[0].icon + ' ' + s.byCategory[0].name + ' ¥' + fmt(s.byCategory[0].amount) : '—'}</b></div>
+        <div><span>最贵的一天</span><b>${s.topDay ? s.topDay.date.slice(5).replace('-', '月') + '日 ¥' + fmt(s.topDay.expense) : '—'}</b></div>
+      </div>
+    </div>` : ''}
     ${incCats.length ? `<div class="card"><div class="chart-title">收入分类</div><div class="legend">${legend(incCats, s.income, "inc")}</div></div>` : ''}`;
 
   let cols;
-  if (main) {
-    const [y2, m2] = state.month.split('-').map(Number);
+  if (main && isYear) {
+    const ymap = {};
+    for (const b of s.byMonth) ymap[b.month] = b;
+    cols = [];
+    for (let mm = 1; mm <= 12; mm++) {
+      const k = `${state.statsYear}-${pad2(mm)}`;
+      const b = ymap[k] || { expense: 0, income: 0 };
+      cols.push({ label: String(mm), tipDate: `${state.statsYear}年${mm}月`, exp: b.expense, inc: b.income, tick: true });
+    }
+  } else if (main) {
+    const [y2, m2] = state.statsMonth.split('-').map(Number);
     const days = new Date(y2, m2, 0).getDate();
     const expByDay = {}, incByDay = {};
     for (const d of s.daily) {
@@ -2465,12 +2588,15 @@ function renderStats() {
   view.querySelectorAll('[data-legend]').forEach((b) => {
     b.onclick = () => { legendState[b.dataset.legend] = !legendState[b.dataset.legend]; renderStats(); };
   });
+  const stList = view.querySelector('#st-list');
+  if (stList) stList.onclick = () => { sfx('tap'); state.tab = 'list'; render(); };
   view.querySelectorAll('[data-catjump]').forEach((el) => {
     el.onclick = () => {
       const key = el.dataset.catjump;
       const c = state.allCategories.find((x) => (x.id === key || x.name === key) && !x.deleted);
       if (!c) return;
       sfx('tap');
+      if (state.ledgerId === 'main' && state.statsMode === 'month') state.month = state.statsMonth;
       state.catFilter = c.id;
       state.search = '';
       state.dayFilter = null;
@@ -2732,7 +2858,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v81 · 2026-11-30';
+const APP_VER = 'v82 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -2939,7 +3065,10 @@ function renderSettings() {
 function render() {
   renderHeader();
   renderLedgers();
-  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === state.tab));
+  document.querySelectorAll('.tab').forEach((t) => {
+    const on = t.dataset.tab === state.tab || (state.tab === 'list' && t.dataset.tab === 'stats');
+    t.classList.toggle('on', on);
+  });
   if (state.tab === 'add') renderAdd();
   else if (state.tab === 'list') renderList();
   else if (state.tab === 'stats') renderStats();

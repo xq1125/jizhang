@@ -607,3 +607,10 @@ canvas { width: 100%; display: block; touch-action: none; }
 .tl-sum span { display: block; font-size: 11px; color: var(--sub); margin-bottom: 4px; }
 .tl-sum b { font-size: 17px; font-variant-numeric: tabular-nums; }
 .tl-sum.total b { color: var(--expense); }
+
+.st-title { display: flex; justify-content: space-between; align-items: center; }
+.hero-period { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; justify-content: end; }
+.hp-tip { font-size: 9px; color: var(--faint); text-align: right; margin-top: 3px; }
+.sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+.sum-grid span { display: block; font-size: 11px; color: var(--sub); margin-bottom: 2px; }
+.sum-grid b { font-size: 14px; }
