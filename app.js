@@ -1500,6 +1500,10 @@ function ocrLog(m) {
   else if (m.status === 'initializing tesseract') { ocrLastPct = pct; toast('📷 引擎初始化…'); }
   else if (m.status === 'recognizing text') { ocrLastPct = pct; toast(`📷 识别中 ${pct}%`); }
 }
+function absUrl(p) { return new URL(p, location.href).href; }
+function withTimeout(p, ms, msg) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms))]);
+}
 async function getOcrWorker() {
   if (ocrWorker) return ocrWorker;
   toast('① 加载识别脚本…');
@@ -1508,14 +1512,20 @@ async function getOcrWorker() {
     throw new Error('脚本加载了但没生效（内核太旧）');
   }
   toast('② 启动 worker…');
-  const p = Tesseract.createWorker(['chi_sim', 'eng'], 1, {
-    workerPath: 'vendor/tesseract.min.js',
-    corePath: 'vendor/',
-    langPath: 'vendor/lang',
+  const opts = (blob) => ({
+    workerPath: absUrl('vendor/tesseract.min.js'),
+    corePath: absUrl('vendor/'),
+    langPath: absUrl('vendor/lang'),
+    workerBlobURL: blob,
     logger: ocrLog,
   });
-  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('启动超时60s')), 60000));
-  ocrWorker = await Promise.race([p, timeout]);
+  try {
+    ocrWorker = await withTimeout(Tesseract.createWorker(['chi_sim', 'eng'], 1, opts(false)), 30000, '直连worker超时');
+  } catch (e1) {
+    ocrRecord({ chars: 0, cands: 0, err: '直连worker失败：' + e1.message + '，转备用模式' });
+    toast('②b 备用模式启动…');
+    ocrWorker = await withTimeout(Tesseract.createWorker(['chi_sim', 'eng'], 1, opts(true)), 45000, 'worker启动失败');
+  }
   toast('③ 引擎就绪');
   return ocrWorker;
 }
@@ -3385,7 +3395,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v130 · 2026-11-30';
+const APP_VER = 'v131 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
