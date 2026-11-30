@@ -488,8 +488,8 @@ function renderHeader() {
     if (statsView) {
       hw.innerHTML = `<div class="seg-toggle ${state.statsMode === 'year' ? 'right' : ''}" id="hp-seg">
         <span class="seg-knob"></span>
-        <button class="seg-opt" data-smode="month">月份</button>
-        <button class="seg-opt" data-smode="year">年份</button>
+        <button class="seg-opt ${state.statsMode === 'month' ? 'on' : ''}" data-smode="month">月份</button>
+        <button class="seg-opt ${state.statsMode === 'year' ? 'on' : ''}" data-smode="year">年份</button>
       </div>`;
       hw.hidden = false;
       hw.querySelectorAll('[data-smode]').forEach((b) => {
@@ -2620,10 +2620,16 @@ async function loadShareData(force) {
   if (!force && shareCache.id === src && Date.now() - shareCache.at < 60000) return shareCache;
   try {
     let data;
-    if (/^https?:/i.test(src)) {
-      const res = await fetch(src + (src.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now());
+    let url = '';
+    const gm = src.match(/gist\.github\.com\/([^/]+)\/([0-9a-f]{6,})/i);
+    if (gm) url = `https://gist.githubusercontent.com/${gm[1]}/${gm[2]}/raw/jizhang-ledger.json`;
+    else if (/^https?:/i.test(src)) url = src;
+    if (url) {
+      const res = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now());
       if (!res.ok) throw new Error('读取失败 HTTP ' + res.status);
       data = JSON.parse(await res.text());
+    } else if (/^[0-9a-f]{20,}$/i.test(src)) {
+      throw new Error('这是账本ID不是链接：请好友更新App后用"生成并复制我的共享链接"发 https 开头的链接给你');
     } else {
       data = await JZ.readLedgerById(src);
     }
@@ -2715,8 +2721,8 @@ function renderShare() {
         <button class="mini" id="tl-next">›</button>
         <div class="seg-toggle ${mode === 'week' ? 'right' : ''}" id="tl-seg">
           <span class="seg-knob"></span>
-          <button class="seg-opt" data-smode="day">本日</button>
-          <button class="seg-opt" data-smode="week">本周</button>
+          <button class="seg-opt ${mode === 'day' ? 'on' : ''}" data-smode="day">本日</button>
+          <button class="seg-opt ${mode === 'week' ? 'on' : ''}" data-smode="week">本周</button>
         </div>
         ${statusHtml}
         <button class="mini" id="tl-refresh">⟳</button>
@@ -2891,7 +2897,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v90 · 2026-11-30';
+const APP_VER = 'v91 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
