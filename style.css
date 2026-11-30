@@ -724,3 +724,27 @@ canvas { width: 100%; display: block; touch-action: none; }
 .qt-edit { margin-left: 8px; }
 
 .acct-bar { justify-content: flex-start !important; text-align: left; }
+
+/* ---------- 自定义弹窗 ---------- */
+.dlg-mask {
+  position: fixed; inset: 0; z-index: 120; background: rgba(20, 22, 28, .5);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  opacity: 0; transition: opacity .18s ease;
+}
+.dlg-mask.show { opacity: 1; }
+.dlg-card {
+  width: 100%; max-width: 300px; background: var(--card); border-radius: 16px;
+  padding: 20px 18px 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  transform: scale(.92); transition: transform .22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dlg-mask.show .dlg-card { transform: scale(1); }
+.dlg-msg { font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.dlg-input {
+  width: 100%; box-sizing: border-box; margin-top: 12px; border: 1.5px solid var(--line);
+  border-radius: 10px; padding: 9px 12px; font-size: 15px; background: var(--bg); color: var(--ink);
+}
+.dlg-input:focus { outline: none; border-color: var(--primary); }
+.dlg-btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.dlg-cancel { border: none; background: none; color: var(--sub); font-size: 14px; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+.dlg-ok { border: none; background: var(--primary); color: #fff; font-size: 14px; font-weight: 600; padding: 8px 20px; border-radius: 10px; cursor: pointer; }
+.dlg-ok:active { background: var(--primary-dark); }

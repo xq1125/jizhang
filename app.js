@@ -327,6 +327,38 @@ function buzz(pattern) {
 }
 
 /* ---------------- 数字滚动 ---------------- */
+/* ---------------- 自定义弹窗（替代原生 confirm/prompt） ---------------- */
+function dlgShell(msgHtml, withInput, defVal, maxLen) {
+  return new Promise((resolve) => {
+    const mask = document.createElement('div');
+    mask.className = 'dlg-mask';
+    const card = document.createElement('div');
+    card.className = 'dlg-card';
+    card.innerHTML = `<div class="dlg-msg">${msgHtml}</div>`
+      + (withInput ? `<input class="dlg-input" maxlength="${maxLen || 30}" value="${esc(defVal || '')}">` : '')
+      + `<div class="dlg-btns"><button class="dlg-cancel">取消</button><button class="dlg-ok">确定</button></div>`;
+    mask.appendChild(card);
+    document.body.appendChild(mask);
+    requestAnimationFrame(() => mask.classList.add('show'));
+    const done = (v) => {
+      mask.classList.remove('show');
+      setTimeout(() => mask.remove(), 200);
+      resolve(v);
+    };
+    const inp = card.querySelector('.dlg-input');
+    card.querySelector('.dlg-ok').onclick = () => { sfx('tap'); done(inp ? inp.value : true); };
+    card.querySelector('.dlg-cancel').onclick = () => done(inp ? null : false);
+    mask.onclick = (e) => { if (e.target === mask) done(inp ? null : false); };
+    if (inp) {
+      inp.focus();
+      if (defVal) inp.select();
+      inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); done(inp.value); } };
+    }
+  });
+}
+function askConfirm(msg) { return dlgShell(esc(msg), false); }
+function askInput(title, def, maxLen) { return dlgShell(esc(title), true, def, maxLen); }
+
 function setNum(el, cents) {
   const prev = el._val == null ? cents : el._val;
   el._val = cents;
@@ -562,10 +594,10 @@ function addNewGroup() {
   openSheet('＋ 新分类 · 选一种', [
     { id: 'ledger', label: '📒 账本式（像旅游：里面放小账本）' },
     { id: 'cat', label: '📄 账条式（像游戏：汇总主账本某分类）' },
-  ], '', (kind) => {
-    const name = prompt('分类名称（如：宠物、学习）：');
+  ], '', async (kind) => {
+    const name = await askInput('分类名称（如：宠物、学习）：', '', 12);
     if (!name || !name.trim()) return;
-    const icon = (prompt('图标（表情，可留空）：', '🗂️') || '🗂️').trim() || '🗂️';
+    const icon = ((await askInput('图标（表情，可留空）：', '🗂️', 8)) || '🗂️').trim() || '🗂️';
     const G = { id: 'grp-' + genId(), name: name.trim().slice(0, 10), icon: icon.slice(0, 8),
       kind, updatedAt: Date.now(), createdAt: Date.now(), deleted: false,
       ord: Math.max(0, ...state.allLedgers.filter((x) => !x.deleted && (x.builtin || x.id.startsWith('grp-'))).map((x) => x.ord ?? 0)) + 1 };
@@ -586,10 +618,10 @@ function addNewGroup() {
     }
   });
 }
-function deleteGroup(id) {
+async function deleteGroup(id) {
   const G = state.allLedgers.find((L) => L.id === id && !L.deleted);
   if (!G) return;
-  if (!confirm(`删除分类「${G.name}」？里面的小账本会变成独立账本显示，记录不会删。`)) return;
+  if (!(await askConfirm(`删除分类「${G.name}」？里面的小账本会变成独立账本显示，记录不会删。`))) return;
   G.deleted = true;
   G.updatedAt = Date.now();
   const gkey = groupKeyFor(id);
@@ -609,13 +641,13 @@ function groupKeyFor(lid) {
   if (lid === VIRTUAL_OTHERS) return 'others';
   return lid;
 }
-function addLedgerToGroup(group) {
-  const name = prompt('新账本名称（如：国庆旅行、装修）：');
+async function addLedgerToGroup(group) {
+  const name = await askInput('新账本名称（如：国庆旅行、装修）：', '', 14);
   if (!name || !name.trim()) return;
-  const icon = (prompt('选一个图标（表情，可留空）：', '🗂️') || '🗂️').trim() || '🗂️';
+  const icon = ((await askInput('选一个图标（表情，可留空）：', '🗂️', 8)) || '🗂️').trim() || '🗂️';
   const L = { id: genId(), name: name.trim().slice(0, 12), icon: icon.slice(0, 8),
     updatedAt: Date.now(), createdAt: Date.now(), deleted: false, group: groupKeyFor(group) };
-  const who = prompt('和谁一起？（可留空）', '');
+  const who = await askInput('和谁一起？（可留空）', '', 20);
   if (who && who.trim()) L.who = who.trim().slice(0, 20);
   state.allLedgers.push(L);
   if (!persist()) return;
@@ -787,10 +819,10 @@ function openWhoSheet(L) {
   draw();
 }
 
-function addPerson() {
+async function addPerson() {
+  const name = await askInput('同伴名字：', '', 12);
+  if (!name || !name.trim()) return null;
   return new Promise((resolve) => {
-    const name = prompt('同伴名字：');
-    if (!name || !name.trim()) { resolve(null); return; }
     const opts = AVATAR_EMOJIS.map((e) => ({ id: e, label: e + '　用这个表情' })).concat([{ id: '__img', label: '📷 上传照片' }]);
     openSheet('给 ' + name.trim() + ' 选个头像', opts, '', (pick) => {
       const p = { id: genId(), name: name.trim().slice(0, 12), updatedAt: Date.now(), deleted: false };
@@ -833,10 +865,10 @@ function addPerson() {
   });
 }
 
-function editPerson(id) {
+async function editPerson(id) {
   const p = personById(id);
   if (!p) return;
-  const name = prompt('同伴名字：', p.name);
+  const name = await askInput('同伴名字：', p.name, 12);
   if (name !== null && name.trim()) {
     p.name = name.trim().slice(0, 12);
     p.updatedAt = Date.now();
@@ -877,10 +909,10 @@ function editPerson(id) {
   });
 }
 
-function deletePerson(id) {
+async function deletePerson(id) {
   const p = personById(id);
   if (!p) return;
-  if (!confirm(`删除同伴「${p.name}」？各账本的同行人里也会移除。`)) return;
+  if (!(await askConfirm(`删除同伴「${p.name}」？各账本的同行人里也会移除。`))) return;
   p.deleted = true;
   p.updatedAt = Date.now();
   for (const L of state.allLedgers) {
@@ -1019,11 +1051,11 @@ function openManageGroups() {
       };
     });
     sheet.querySelectorAll('[data-mgren]').forEach((el) => {
-      el.onclick = (e) => {
+      el.onclick = async (e) => {
         e.stopPropagation();
         const G = state.allLedgers.find((x) => x.id === el.dataset.mgren && !x.deleted);
         if (!G) return;
-        const name = prompt('分类名称：', G.name);
+        const name = await askInput('分类名称：', G.name, 10);
         if (name !== null && name.trim()) {
           G.name = name.trim().slice(0, 10);
           G.updatedAt = Date.now();
@@ -1066,15 +1098,15 @@ function openManageGroups() {
   draw();
 }
 
-function addLedger() {
-  const name = prompt('新账本名称（如：国庆旅行、装修）：');
+async function addLedger() {
+  const name = await askInput('新账本名称（如：国庆旅行、装修）：', '', 14);
   if (!name || !name.trim()) return;
-  const icon = (prompt('选一个图标（表情，可留空）：', '🗂️') || '🗂️').trim() || '🗂️';
+  const icon = ((await askInput('选一个图标（表情，可留空）：', '🗂️', 8)) || '🗂️').trim() || '🗂️';
   openSheet('这个账本属于哪类？', [
     { id: 'travel', label: '🧳 旅游' },
     { id: 'offline', label: '🌟 线下活动' },
     { id: 'others', label: '📁 其他' },
-  ], 'others', (group) => {
+  ], 'others', async (group) => {
     const L = { id: genId(), name: name.trim().slice(0, 12), icon: icon.slice(0, 8), updatedAt: Date.now(), createdAt: Date.now(), deleted: false };
     if (group) L.group = group;
     const after = () => {
@@ -1087,7 +1119,7 @@ function addLedger() {
       toast(`已创建账本「${L.name}」`);
     };
     if (group) {
-      const who = prompt('和谁一起？（可留空）', '');
+      const who = await askInput('和谁一起？（可留空）', '', 20);
       if (who && who.trim()) L.who = who.trim().slice(0, 20);
       after();
     } else {
@@ -1096,10 +1128,10 @@ function addLedger() {
   });
 }
 
-function renameLedger(id) {
+async function renameLedger(id) {
   const L = state.allLedgers.find((x) => x.id === id && !x.deleted);
   if (!L) return;
-  const name = prompt('重命名账本：', L.name);
+  const name = await askInput('重命名账本：', L.name, 12);
   if (!name || !name.trim()) return;
   L.name = name.trim().slice(0, 12);
   L.updatedAt = Date.now();
@@ -1110,12 +1142,12 @@ function renameLedger(id) {
   toast('已重命名');
 }
 
-function deleteLedger(id) {
+async function deleteLedger(id) {
   const L = state.allLedgers.find((x) => x.id === id && !x.deleted);
   if (!L || id === 'main') return;
   if (L.builtin) { toast('内置分组不能删除，可在"⚙️ 管理"里改名', true); return; }
   const n = state.allRecords.filter((r) => !r.deleted && (r.ledgerId || 'main') === id).length;
-  if (!confirm(`删除账本「${L.name}」？其中 ${n} 条记录也会一并删除。`)) return;
+  if (!(await askConfirm(`删除账本「${L.name}」？其中 ${n} 条记录也会一并删除。`))) return;
   L.deleted = true;
   L.updatedAt = Date.now();
   for (const r of state.allRecords) {
@@ -1714,9 +1746,9 @@ function renderForm(view) {
   const fg = view.querySelector('#f-game');
   if (fg) fg.onclick = () => {
     const opts = GAMES.map((g) => ({ id: g, label: '🎮 ' + g })).concat([{ id: '__custom', label: '✏️ 其他（手动输入）' }]);
-    openSheet('哪个游戏', opts, f.game, (id) => {
+    openSheet('哪个游戏', opts, f.game, async (id) => {
       if (id === '__custom') {
-        const g = prompt('游戏名称：');
+        const g = await askInput('游戏名称：', '', 10);
         f.game = g && g.trim() ? g.trim().slice(0, 10) : '';
       } else {
         f.game = id;
@@ -1737,9 +1769,9 @@ const CAT_ICONS = ['🍜', '🚌', '🛍️', '🏠', '🎮', '💊', '📚', '�
   '☕', '🚗', '💄', '🐾', '⚽', '🎵', '🍎', '💡', '🧾', '🏥', '🎓', '💰'];
 function pickIcon(current, cb) {
   const opts = CAT_ICONS.map((e) => ({ id: e, label: e })).concat([{ id: '__custom', label: '✏️ 自定义符号' }]);
-  openSheet('选图标', opts, current, (id) => {
+  openSheet('选图标', opts, current, async (id) => {
     if (id === '__custom') {
-      const g = prompt('输入一个表情或符号：');
+      const g = await askInput('输入一个表情或符号：', '', 8);
       if (g && g.trim()) cb(g.trim().slice(0, 8));
     } else {
       cb(id);
@@ -1783,10 +1815,10 @@ function openCatSheet(type) {
   draw();
 }
 
-function editCategory(id, redraw) {
+async function editCategory(id, redraw) {
   const c = state.allCategories.find((x) => x.id === id && !x.deleted);
   if (!c) return;
-  const name = prompt('分类名称：', c.name);
+  const name = await askInput('分类名称：', c.name, 20);
   if (name === null) return;
   if (name.trim()) c.name = name.trim().slice(0, 20);
   pickIcon(c.icon, (icon) => {
@@ -1801,17 +1833,17 @@ function editCategory(id, redraw) {
   });
 }
 
-function deleteCategory(id, redraw) {
+async function deleteCategory(id, redraw) {
   const c = state.allCategories.find((x) => x.id === id && !x.deleted);
   if (!c) return;
   const n = state.allRecords.filter((r) => !r.deleted && r.catId === id).length;
   if (n) {
     sfx('error');
     buzz([30, 50, 30]);
-    if (!confirm(`⚠️ 「${c.name}」下有 ${n} 条记录！\n删除后记录仍显示该分类名，分类进垃圾箱保留 30 天。\n第一次确认：继续？`)) return;
-    if (!confirm(`第二次确认：真的要删除「${c.name}」吗？\n30 天内可在 设置→分类回收站 恢复。`)) return;
+    if (!(await askConfirm(`⚠️ 「${c.name}」下有 ${n} 条记录！\n删除后记录仍显示该分类名，分类进垃圾箱保留 30 天。\n第一次确认：继续？`))) return;
+    if (!(await askConfirm(`第二次确认：真的要删除「${c.name}」吗？\n30 天内可在 设置→分类回收站 恢复。`))) return;
     buzz([30, 50, 30]);
-  } else if (!confirm(`删除分类「${c.name}」？（30 天内可在回收站恢复）`)) {
+  } else if (!(await askConfirm(`删除分类「${c.name}」？（30 天内可在回收站恢复）`))) {
     return;
   }
   c.deleted = true;
@@ -1825,8 +1857,8 @@ function deleteCategory(id, redraw) {
   toast(n ? `已删除，${n} 条记录保留原分类名，30 天内可恢复` : '已删除，30 天内可在回收站恢复');
 }
 
-function addCategoryType(type, redraw) {
-  const name = prompt(`新的${type === 'expense' ? '支出' : '收入'}分类名称：`);
+async function addCategoryType(type, redraw) {
+  const name = await askInput(`新的${type === 'expense' ? '支出' : '收入'}分类名称：`, '', 20);
   if (!name || !name.trim()) return;
   pickIcon('📦', (icon) => {
     const cat = { id: genId(), name: name.trim().slice(0, 20), type, icon, updatedAt: Date.now(), deleted: false };
@@ -1840,10 +1872,10 @@ function addCategoryType(type, redraw) {
   });
 }
 
-function addCategory() {
-  const name = prompt(`新的${state.form.type === 'expense' ? '支出' : '收入'}分类名称：`);
+async function addCategory() {
+  const name = await askInput(`新的${state.form.type === 'expense' ? '支出' : '收入'}分类名称：`, '', 20);
   if (!name || !name.trim()) return;
-  const icon = (prompt('配一个表情图标（可留空，直接确定用默认）：', '📦') || '📦').trim();
+  const icon = ((await askInput('配一个表情图标（可留空，直接确定用默认）：', '📦', 8)) || '📦').trim();
   const cat = { id: genId(), name: name.trim().slice(0, 20), type: state.form.type, icon: icon.slice(0, 8) || '📦', updatedAt: Date.now(), deleted: false };
   state.allCategories.push(cat);
   if (!persist()) return;
@@ -1916,10 +1948,10 @@ function saveRecord() {
   toastUndo(wasEdit ? '已更新' : '已记一笔 ✓', '撤销', undo);
 }
 
-function deleteRecord() {
+async function deleteRecord() {
   const id = state.form.editingId;
   if (id == null) return;
-  if (!confirm('确定删除这条记录吗？')) return;
+  if (!(await askConfirm('确定删除这条记录吗？'))) return;
   const rec = state.allRecords.find((r) => r.id === id);
   if (rec) {
     rec.deleted = true;
@@ -2050,7 +2082,7 @@ function applyMove() {
   });
 }
 
-function applyBatchDelete() {
+async function applyBatchDelete() {
   if (!state.selected.size) { toast('先勾选要删除的记录', true); return; }
   const targets = [];
   for (const id of state.selected) {
@@ -2058,8 +2090,8 @@ function applyBatchDelete() {
     if (r && !r.deleted && !r.mirror) targets.push(r);
   }
   if (!targets.length) return;
-  if (!confirm(`确定删除选中的 ${targets.length} 条记录？`)) return;
-  if (targets.length > 5 && !confirm(`再次确认：真的要删除这 ${targets.length} 条记录吗？\n（删除后 3 秒内还可撤销）`)) return;
+  if (!(await askConfirm(`确定删除选中的 ${targets.length} 条记录？`))) return;
+  if (targets.length > 5 && !(await askConfirm(`再次确认：真的要删除这 ${targets.length} 条记录吗？\n（删除后 3 秒内还可撤销）`))) return;
   const now = Date.now();
   targets.forEach((r) => { r.deleted = true; r.updatedAt = now; });
   persist();
@@ -2672,12 +2704,12 @@ function editMyProfile() {
     { id: 'ava', label: '🖼️ 头像：' + (pa.indexOf('data:') === 0 ? '照片' : pa) },
     { id: 'name', label: '📝 名字：' + (state.profile.name || '未设置') },
     { id: 'sign', label: '✒️ 签名：' + (state.profile.sign || '未设置') },
-  ], '', (act) => {
+  ], '', async (act) => {
     if (act === 'name') {
-      const n = prompt('我的名字：', state.profile.name || '');
+      const n = await askInput('我的名字：', state.profile.name || '', 12);
       if (n !== null && n.trim()) { state.profile.name = n.trim().slice(0, 12); saveProfile(); }
     } else if (act === 'sign') {
-      const s = prompt('个性签名：', state.profile.sign || '');
+      const s = await askInput('个性签名：', state.profile.sign || '', 30);
       if (s !== null) { state.profile.sign = s.trim().slice(0, 30); saveProfile(); }
     } else if (act === 'ava') {
       const opts = AVATAR_EMOJIS.map((e) => ({ id: e, label: e + '　用这个表情' })).concat([{ id: '__img', label: '📷 上传照片' }]);
@@ -2749,8 +2781,8 @@ function renderShare() {
       if (!settings.gistId || !settings.token) { toast('你还没建立云端账本：先设置好 Token 并立即同步', true); return; }
       try {
         const url = await JZ.getLedgerRawUrl(settings.gistId, settings.token);
-        if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('共享链接已复制，发给好友吧'), () => prompt('我的共享链接：', url));
-        else prompt('我的共享链接：', url);
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('共享链接已复制，发给好友吧'), () => askInput('我的共享链接（长按全选复制）：', url, 200));
+        else askInput('我的共享链接（长按全选复制）：', url, 200);
         sfx('coin');
       } catch (e) { toast('生成失败：' + e.message, true); }
     };
@@ -2881,10 +2913,10 @@ function renderShare() {
         { id: '💸', label: '💸 烧钱' },
         { id: '🤡', label: '🤡 大冤种' },
         { id: '__text', label: '✏️ 写句话' },
-      ], '', (pick) => {
+      ], '', async (pick) => {
         let val = pick;
         if (pick === '__text') {
-          const t = prompt('评论这句话：');
+          const t = await askInput('评论这句话：', '', 20);
           if (!t || !t.trim()) return;
           val = t.trim().slice(0, 20);
         }
@@ -2896,10 +2928,10 @@ function renderShare() {
     ['pointerdown', 'touchstart', 'mousedown', 'pointerup', 'touchend', 'mouseup', 'click', 'dblclick'].forEach((ev) => {
       b.addEventListener(ev, (e) => e.stopPropagation());
     });
-    attachLongPress(b, () => {
+    attachLongPress(b, async () => {
       const c = state.allComments.find((x) => x.id === b.dataset.cdel && !x.deleted);
       if (!c) return;
-      if (!confirm(`撤掉你贴的「${c.val}」？`)) return;
+      if (!(await askConfirm(`撤掉你贴的「${c.val}」？`))) return;
       c.deleted = true;
       c.updatedAt = Date.now();
       persist();
@@ -3060,7 +3092,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v106 · 2026-11-30';
+const APP_VER = 'v107 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3270,12 +3302,12 @@ function renderSettings() {
   view.querySelectorAll('[data-pedit]').forEach((b) => { b.onclick = () => editPerson(b.dataset.pedit); });
   view.querySelectorAll('[data-gdel]').forEach((b) => { b.onclick = () => deleteGroup(b.dataset.gdel); });
   view.querySelectorAll('[data-gren]').forEach((b) => {
-    b.onclick = () => {
+    b.onclick = async () => {
       const G = state.allLedgers.find((x) => x.id === b.dataset.gren && !x.deleted);
       if (!G) return;
-      const name = prompt('分类名称：', G.name);
+      const name = await askInput('分类名称：', G.name, 10);
       if (name !== null && name.trim()) G.name = name.trim().slice(0, 10);
-      const icon = prompt('图标（表情）：', G.icon);
+      const icon = await askInput('图标（表情）：', G.icon, 8);
       if (icon !== null && icon.trim()) G.icon = icon.trim().slice(0, 8);
       G.updatedAt = Date.now();
       persist();
