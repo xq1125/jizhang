@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -1603,16 +1603,6 @@ async function testOcrEngine() {
   }
 }
 const AMT_RE = /(?:[¥￥]\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:\.\d{1,2})?)\s*元|实付[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|金额[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|合计[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|需付款[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|到手价[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?))/g;
-function countAmounts(text) {
-  const clean = String(text || '').replace(/\r/g, '');
-  let m; let n = 0;
-  AMT_RE.lastIndex = 0;
-  while ((m = AMT_RE.exec(clean))) {
-    const amt = (m[1] || m[2] || m[3] || m[4] || m[5] || m[6] || m[7] || '').replace(/,/g, '.');
-    if (amt && /^\d+(\.\d{1,2})?$/.test(amt) && Number(amt) > 0) n += 1;
-  }
-  return n;
-}
 /* 从识别文本提取金额候选：关键词式(¥/元/实付…) + 账单行式(行尾带小数±金额) */
 function extractCands(text) {
   let clean = String(text || '').replace(/\r/g, '');
@@ -1644,7 +1634,7 @@ function extractCands(text) {
     if (!mm) return;
     const amt = mm[2];
     if (Number(amt) <= 0 || Number(amt) > 1000000) return;
-    let label = l.slice(0, mm.index).replace(/[¥￥\s]+$/, '').trim();
+    let label = l.slice(0, mm.index).replace(/[¥￥\s+\-]+$/, '').trim();
     if (label.length < 2) {
       for (let i = idx - 1; i >= Math.max(0, idx - 2) && label.length < 2; i--) {
         const p = lines[i] || '';
@@ -1658,20 +1648,31 @@ function extractCands(text) {
     cands.push({ amt, label });
   });
   const dateRe = /(?:(20\d{2})[-/年])?(\d{1,2})[-/月](\d{1,2})日?(?:\s*\d{1,2}:\d{2})?/;
+  const relRe = /(今天|昨天|前天|刚刚)/;
   cands.forEach((c) => {
     const li = lines.findIndex((l) => l.indexOf(c.amt) >= 0);
     const start = li >= 0 ? li : 0;
     const end = Math.min(lines.length, start + 4);
-    for (let i = start; i < end; i++) {
-      const dm = lines[i].match(dateRe);
-      if (dm) {
-        let y = dm[1] ? Number(dm[1]) : new Date().getFullYear();
-        let ds = `${y}-${pad2(Number(dm[2]))}-${pad2(Number(dm[3]))}`;
-        if (ds > todayStr()) { y -= 1; ds = `${y}-${pad2(Number(dm[2]))}-${pad2(Number(dm[3]))}`; }
-        c.date = ds;
-        break;
+    const findDate = (from, to, step) => {
+      for (let i = from; step > 0 ? i < to : i > to; i += step) {
+        const rm = (lines[i] || '').match(relRe);
+        if (rm) {
+          const off = rm[1] === '昨天' ? 1 : rm[1] === '前天' ? 2 : 0;
+          const d = new Date();
+          d.setDate(d.getDate() - off);
+          return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+        const dm = (lines[i] || '').match(dateRe);
+        if (dm) {
+          let y = dm[1] ? Number(dm[1]) : new Date().getFullYear();
+          let ds = `${y}-${pad2(Number(dm[2]))}-${pad2(Number(dm[3]))}`;
+          if (ds > todayStr()) { y -= 1; ds = `${y}-${pad2(Number(dm[2]))}-${pad2(Number(dm[3]))}`; }
+          return ds;
+        }
       }
-    }
+      return '';
+    };
+    c.date = findDate(start, end, 1) || (li >= 0 ? findDate(li - 1, Math.max(-1, li - 4), -1) : '');
   });
   return cands;
 }
@@ -3429,7 +3430,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v135 · 2026-11-30';
+const APP_VER = 'v136 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
