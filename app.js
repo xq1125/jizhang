@@ -1751,8 +1751,13 @@ function topNotes() {
 function renderForm(view) {
   const f = state.form;
   const catFreq = {};
+  const freqCut = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 90);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  })();
   for (const r of state.allRecords) {
-    if (r.deleted) continue;
+    if (r.deleted || r.date < freqCut) continue;
     catFreq[r.catId] = (catFreq[r.catId] || 0) + 1;
   }
   const cats = state.categories
@@ -3215,7 +3220,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v120 · 2026-11-30';
+const APP_VER = 'v121 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
