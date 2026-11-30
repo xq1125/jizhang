@@ -2605,6 +2605,7 @@ function renderStats() {
 
 /* ---------------- 好友实时共享时间轴 ---------------- */
 state.shareDay = todayStr();
+state.shareMode = 'day';
 state.shareEdit = false;
 const shareCache = { id: '', at: 0, data: null, err: '' };
 
@@ -2666,16 +2667,26 @@ function renderShare() {
     };
     return;
   }
+  const mode = state.shareMode || 'day';
   const day = state.shareDay;
-  const mine = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.date === day);
+  let from = day; let to = day; let rangeLabel = dayLabel(day);
+  if (mode === 'week') {
+    const d = new Date(day + 'T00:00:00');
+    const dow = (d.getDay() + 6) % 7;
+    const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
+    const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    const fd = (x) => `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
+    from = fd(mon); to = fd(sun);
+    rangeLabel = `${mon.getMonth() + 1}月${mon.getDate()}日 ~ ${sun.getMonth() + 1}月${sun.getDate()}日`;
+  }
+  const inRange = (r) => r.date >= from && r.date <= to;
+  const mine = state.allRecords.filter((r) => !r.deleted && !r.mirror && inRange(r));
   let rows = mine.map((r) => ({ r, who: 'me' }));
   let friendTotal = 0;
   let statusHtml = '';
   const cache = shareCache.id === settings.friendGistId ? shareCache : null;
   if (cache && cache.data) {
-    const fname = {};
-    for (const L of cache.data.ledgers || []) fname[L.id || 'main'] = L.name;
-    const theirs = (cache.data.records || []).filter((r) => !r.deleted && !r.mirror && r.date === day);
+    const theirs = (cache.data.records || []).filter((r) => !r.deleted && !r.mirror && inRange(r));
     rows = rows.concat(theirs.map((r) => ({ r, who: 'friend' })));
     friendTotal = theirs.reduce((s, r) => s + (r.type === 'expense' ? r.amount : 0), 0);
     statusHtml = `<span class="tl-sync">已连接 · ${hhmm(cache.at)} 更新</span>`;
@@ -2692,25 +2703,29 @@ function renderShare() {
       <span class="tl-ava ${x.who}">${x.who === 'me' ? '🙂' : esc(settings.friendAvatar)}</span>
       <span class="tl-mid">
         <span class="tl-line1">${esc(x.r.catIcon)} ${esc(x.r.catName)}${x.r.note ? ` <em>${esc(x.r.note)}</em>` : ''}</span>
-        <span class="tl-line2">${hhmm(x.r.updatedAt)} · ${x.who === 'me' ? '我' : esc(settings.friendName)}</span>
+        <span class="tl-line2">${mode === 'week' ? x.r.date.slice(5).replace('-', '月') + '日' : ''} ${hhmm(x.r.updatedAt)} · ${x.who === 'me' ? '我' : esc(settings.friendName)}</span>
       </span>
       <span class="tl-amt ${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</span>
-    </div>`).join('') || '<div class="dp-empty">这一天两个人都还没记账</div>';
+    </div>`).join('') || '<div class="dp-empty">这段时间两个人都还没记账</div>';
   view.innerHTML = `
     <div class="card">
       <div class="tl-head">
         <button class="mini" id="tl-prev">‹</button>
-        <span class="tl-day">${dayLabel(day)}</span>
+        <span class="tl-day">${rangeLabel}</span>
         <button class="mini" id="tl-next">›</button>
-        <button class="mini" id="tl-today">今天</button>
+        <div class="seg-toggle ${mode === 'week' ? 'right' : ''}" id="tl-seg">
+          <span class="seg-knob"></span>
+          <button class="seg-opt" data-smode="day">本日</button>
+          <button class="seg-opt" data-smode="week">本周</button>
+        </div>
         ${statusHtml}
         <button class="mini" id="tl-refresh">⟳</button>
       </div>
     </div>
     <div class="card list-card">${items}</div>
     <div class="card tl-foot">
-      <div class="tl-sum"><span>我 今天</span><b>¥${fmt(myTotal)}</b></div>
-      <div class="tl-sum"><span>${esc(settings.friendName)} 今天</span><b>¥${fmt(friendTotal)}</b></div>
+      <div class="tl-sum"><span>我 ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(myTotal)}</b></div>
+      <div class="tl-sum"><span>${esc(settings.friendName)} ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(friendTotal)}</b></div>
       <div class="tl-sum total"><span>合计</span><b>¥${fmt(myTotal + friendTotal)}</b></div>
     </div>
     <div class="card">
@@ -2718,13 +2733,22 @@ function renderShare() {
     </div>`;
   const shift = (d) => {
     const dt = new Date(day + 'T00:00:00');
-    dt.setDate(dt.getDate() + d);
+    dt.setDate(dt.getDate() + d * (mode === 'week' ? 7 : 1));
     state.shareDay = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
     renderShare();
   };
+  view.querySelectorAll('#tl-seg [data-smode]').forEach((b) => {
+    b.onclick = () => {
+      if (state.shareMode === b.dataset.smode) return;
+      state.shareMode = b.dataset.smode;
+      sfx('tap'); buzz(8);
+      const seg = view.querySelector('#tl-seg');
+      seg.classList.toggle('right', state.shareMode === 'week');
+      setTimeout(() => renderShare(), 240);
+    };
+  });
   view.querySelector('#tl-prev').onclick = () => shift(-1);
   view.querySelector('#tl-next').onclick = () => shift(1);
-  view.querySelector('#tl-today').onclick = () => { state.shareDay = todayStr(); renderShare(); };
   view.querySelector('#tl-refresh').onclick = () => { loadShareData(true).then(() => renderShare()); sfx('tap'); };
   view.querySelector('#tl-edit').onclick = () => { state.shareEdit = true; renderShare(); };
 }
@@ -2867,7 +2891,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v85 · 2026-11-30';
+const APP_VER = 'v86 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
