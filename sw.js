@@ -1,5 +1,5 @@
 /* 记账本 Service Worker —— 缓存应用外壳，离线可用；GitHub API 不拦截 */
-const VERSION = 'jizhang-v131';
+const VERSION = 'jizhang-v132';
 const SHELL = [
   './',
   './index.html',
@@ -28,6 +28,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // GitHub API 等跨域请求直接放行
+  if (url.pathname.indexOf('/vendor/') >= 0) return; // OCR worker/wasm/语言包直连，不拦截不缓存
   e.respondWith(
     fetch(e.request)
       .then((res) => {
