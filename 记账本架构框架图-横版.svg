@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 820" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <style>
+      .colt { font-size: 22px; fill: #1b1d21; font-weight: 700; text-anchor: middle; }
+      .box { fill: #f2f3f7; stroke: #c9cdd6; stroke-width: 2; }
+      .boxp { fill: #e9e8f0; stroke: #8888d0; stroke-width: 2; }
+      .bt { font-size: 17px; fill: #1b1d21; text-anchor: middle; dominant-baseline: middle; }
+      .bs { font-size: 14px; fill: #6b7078; text-anchor: middle; dominant-baseline: middle; }
+      .subh { font-size: 19px; fill: #6666a8; font-weight: 700; text-anchor: middle; }
+      .arr { stroke: #8888d0; stroke-width: 3; fill: none; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <!-- 顶部目标横幅 -->
+  <rect x="40" y="20" width="2120" height="72" rx="36" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+  <text x="1100" y="56" font-size="26" fill="#6666a8" font-weight="700" text-anchor="middle">产品目标：一家人的记账本 —— 记得快 · 自动同步 · 和好友一起比着省</text>
+
+  <!-- 列标题 -->
+  <text class="colt" x="165" y="140">核心用户</text>
+  <text class="colt" x="445" y="140">核心场景</text>
+  <text class="colt" x="715" y="140">端 / 渠道</text>
+  <text class="colt" x="1175" y="140">子系统 · 模块</text>
+  <text class="colt" x="1670" y="140">中台引擎</text>
+  <text class="colt" x="1930" y="140">数据 · 资产</text>
+  <text class="colt" x="2105" y="140">依赖</text>
+
+  <!-- C1 核心用户 -->
+  <g>
+    <circle cx="165" cy="215" r="20" fill="none" stroke="#1b1d21" stroke-width="4.5"/>
+    <path d="M 133 272 Q 165 236 197 272" fill="none" stroke="#1b1d21" stroke-width="4.5"/>
+    <text class="bt" x="165" y="300">我（账本主人）</text>
+    <circle cx="165" cy="375" r="20" fill="none" stroke="#6666a8" stroke-width="4.5"/>
+    <path d="M 133 432 Q 165 396 197 432" fill="none" stroke="#6666a8" stroke-width="4.5"/>
+    <text class="bt" x="165" y="460">家人（爸妈）</text>
+    <circle cx="165" cy="535" r="20" fill="none" stroke="#8888d0" stroke-width="4.5"/>
+    <path d="M 133 592 Q 165 556 197 592" fill="none" stroke="#8888d0" stroke-width="4.5"/>
+    <text class="bt" x="165" y="620">好友（runrun）</text>
+  </g>
+
+  <!-- C2 核心场景（云） -->
+  <g fill="#e9e8f0" stroke="#8888d0" stroke-width="2">
+    <ellipse cx="445" cy="200" rx="118" ry="36"/><text class="bt" x="445" y="200">日常记账</text>
+    <ellipse cx="445" cy="290" rx="118" ry="36"/><text class="bt" x="445" y="290">旅游目的地账</text>
+    <ellipse cx="445" cy="380" rx="118" ry="36"/><text class="bt" x="445" y="380">应援 · 线下活动</text>
+    <ellipse cx="445" cy="470" rx="118" ry="36"/><text class="bt" x="445" y="470">游戏开销</text>
+    <ellipse cx="445" cy="560" rx="118" ry="36"/><text class="bt" x="445" y="560">共享对比</text>
+  </g>
+
+  <!-- C3 端/渠道 -->
+  <g>
+    <rect x="610" y="170" width="210" height="66" rx="12" class="box"/><text class="bt" x="715" y="203">手机 App（APK）</text>
+    <rect x="610" y="256" width="210" height="66" rx="12" class="box"/><text class="bt" x="715" y="289">电脑网页版</text>
+    <rect x="610" y="342" width="210" height="66" rx="12" class="box"/><text class="bt" x="715" y="375">PWA 桌面</text>
+    <rect x="610" y="428" width="210" height="66" rx="12" class="box"/><text class="bt" x="715" y="461">手机浏览器</text>
+  </g>
+
+  <!-- C4 子系统 4列×5行 -->
+  <g>
+    <text class="subh" x="935" y="175">记账系统</text>
+    <text class="subh" x="1095" y="175">呈现系统</text>
+    <text class="subh" x="1255" y="175">账目系统</text>
+    <text class="subh" x="1415" y="175">共享系统</text>
+    <g class="box">
+      <rect x="860" y="195" width="150" height="76" rx="10"/><rect x="860" y="283" width="150" height="76" rx="10"/><rect x="860" y="371" width="150" height="76" rx="10"/><rect x="860" y="459" width="150" height="76" rx="10"/><rect x="860" y="547" width="150" height="76" rx="10"/>
+      <rect x="1020" y="195" width="150" height="76" rx="10"/><rect x="1020" y="283" width="150" height="76" rx="10"/><rect x="1020" y="371" width="150" height="76" rx="10"/><rect x="1020" y="459" width="150" height="76" rx="10"/><rect x="1020" y="547" width="150" height="76" rx="10"/>
+      <rect x="1180" y="195" width="150" height="76" rx="10"/><rect x="1180" y="283" width="150" height="76" rx="10"/><rect x="1180" y="371" width="150" height="76" rx="10"/><rect x="1180" y="459" width="150" height="76" rx="10"/><rect x="1180" y="547" width="150" height="76" rx="10"/>
+      <rect x="1340" y="195" width="150" height="76" rx="10"/><rect x="1340" y="283" width="150" height="76" rx="10"/><rect x="1340" y="371" width="150" height="76" rx="10"/><rect x="1340" y="459" width="150" height="76" rx="10"/><rect x="1340" y="547" width="150" height="76" rx="10"/>
+    </g>
+    <g class="bs">
+      <text x="935" y="225">记一笔</text><text x="935" y="248">两下完成</text>
+      <text x="935" y="313">拍照 OCR</text><text x="935" y="336">识别入账</text>
+      <text x="935" y="401">四则运算</text><text x="935" y="424">50/2→25</text>
+      <text x="935" y="489">批量移动</text><text x="935" y="512">改日期</text>
+      <text x="935" y="577">关联小账本</text><text x="935" y="600">按天合并行</text>
+
+      <text x="1095" y="225">日历总览</text><text x="1095" y="248">滑动换月</text>
+      <text x="1095" y="313">明细搜索</text><text x="1095" y="336">长按多选</text>
+      <text x="1095" y="401">统计图表</text><text x="1095" y="424">饼图柱状</text>
+      <text x="1095" y="489">月⇄年切换</text><text x="1095" y="512">年度总结</text>
+      <text x="1095" y="577">导出 CSV</text>
+
+      <text x="1255" y="225">主账本</text><text x="1255" y="248">＋小账本</text>
+      <text x="1255" y="313">分组管理</text><text x="1255" y="336">旅游线下其他</text>
+      <text x="1255" y="401">游戏账条</text><text x="1255" y="424">自定义分类</text>
+      <text x="1255" y="489">分类回收站</text><text x="1255" y="512">30 天可恢复</text>
+      <text x="1255" y="577">同行人</text><text x="1255" y="600">照片头像</text>
+
+      <text x="1415" y="225">实时双人</text><text x="1415" y="248">中轴时间线</text>
+      <text x="1415" y="313">本日 / 本周</text>
+      <text x="1415" y="401">贴表情</text><text x="1415" y="424">写评论</text>
+      <text x="1415" y="489">共享链接</text><text x="1415" y="512">互连互通</text>
+      <text x="1415" y="577">账号资料条</text>
+    </g>
+  </g>
+
+  <!-- C5 中台引擎 -->
+  <g>
+    <rect x="1530" y="170" width="280" height="160" rx="14" class="boxp"/>
+    <text x="1670" y="200" font-size="19" font-weight="700" fill="#1b1d21" text-anchor="middle">同步引擎</text>
+    <text class="bs" x="1670" y="238">LWW 按更新时间合并</text>
+    <text class="bs" x="1670" y="268">墓碑软删除 · 30 天</text>
+    <text class="bs" x="1670" y="298">元数据防覆盖保护</text>
+    <rect x="1530" y="350" width="280" height="160" rx="14" class="boxp"/>
+    <text x="1670" y="380" font-size="19" font-weight="700" fill="#1b1d21" text-anchor="middle">数据模型</text>
+    <text class="bs" x="1670" y="418">记录 · 分类 · 账本</text>
+    <text class="bs" x="1670" y="448">同伴 · 评论 · 资料</text>
+    <text class="bs" x="1670" y="478">tripId 标签 · linkLid</text>
+    <rect x="1530" y="530" width="280" height="160" rx="14" class="boxp"/>
+    <text x="1670" y="560" font-size="19" font-weight="700" fill="#1b1d21" text-anchor="middle">交互引擎</text>
+    <text class="bs" x="1670" y="598">音效 / 震动独立开关</text>
+    <text class="bs" x="1670" y="628">长按 · 滑动 · 分段切换</text>
+    <text class="bs" x="1670" y="658">自定义弹窗 · 底部弹层</text>
+  </g>
+
+  <!-- C6 数据资产 -->
+  <g>
+    <rect x="1840" y="170" width="180" height="96" rx="12" class="box"/>
+    <text class="bs" x="1930" y="200" font-size="16" fill="#1b1d21">GitHub 私有 Gist</text>
+    <text class="bs" x="1930" y="230">账本唯一真源</text>
+    <rect x="1840" y="286" width="180" height="96" rx="12" class="box"/>
+    <text class="bs" x="1930" y="316" font-size="16" fill="#1b1d21">本机存储</text>
+    <text class="bs" x="1930" y="346">离线可记账</text>
+    <rect x="1840" y="402" width="180" height="96" rx="12" class="box"/>
+    <text class="bs" x="1930" y="432" font-size="16" fill="#1b1d21">Cloudflare Pages</text>
+    <text class="bs" x="1930" y="462">主站点 · App 内核</text>
+    <rect x="1840" y="518" width="180" height="96" rx="12" class="box"/>
+    <text class="bs" x="1930" y="548" font-size="16" fill="#1b1d21">GitHub Pages</text>
+    <text class="bs" x="1930" y="578">备用站点</text>
+  </g>
+
+  <!-- C7 依赖 -->
+  <g>
+    <rect x="2040" y="170" width="130" height="72" rx="10" class="box"/><text class="bs" x="2105" y="206">GitHub API</text>
+    <rect x="2040" y="262" width="130" height="72" rx="10" class="box"/><text class="bs" x="2105" y="298">Capacitor 壳</text>
+    <rect x="2040" y="354" width="130" height="72" rx="10" class="box"/><text class="bs" x="2105" y="390">Service Worker</text>
+    <rect x="2040" y="446" width="130" height="72" rx="10" class="box"/><text class="bs" x="2105" y="482">WebAudio · 震动</text>
+    <rect x="2040" y="538" width="130" height="72" rx="10" class="box"/><text class="bs" x="2105" y="574">OCR 引擎</text>
+  </g>
+
+  <!-- 列间流向箭头 -->
+  <g class="arr">
+    <path d="M 285 380 l 14 14 l -14 14"/>
+    <path d="M 575 380 l 14 14 l -14 14"/>
+    <path d="M 835 380 l 14 14 l -14 14"/>
+    <path d="M 1505 380 l 14 14 l -14 14"/>
+    <path d="M 1820 380 l 14 14 l -14 14"/>
+    <path d="M 2025 380 l 12 14 l -12 14"/>
+  </g>
+</svg>

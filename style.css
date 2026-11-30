@@ -754,3 +754,16 @@ canvas { width: 100%; display: block; touch-action: none; }
 .card-compact .chart-title { margin-bottom: 6px; }
 .card-compact .frow { padding: 7px 0; }
 .card-compact .frow:last-child { border-bottom: none; }
+
+/* ---------- 下拉同步条 ---------- */
+.pull-bar {
+  position: fixed; top: -50px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 18px; font-size: 13px; color: var(--sub); z-index: 60;
+  box-shadow: 0 4px 16px rgba(0,0,0,.10); opacity: 0;
+  transition: opacity .2s ease;
+}
+.pull-bar.show { opacity: 1; }
+.pull-bar .pull-ico { display: inline-block; font-size: 15px; color: var(--primary-dark); }
+.pull-bar.loading .pull-ico { animation: spinrot .8s linear infinite; }

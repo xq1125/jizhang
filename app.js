@@ -360,6 +360,59 @@ function dlgShell(msgHtml, withInput, defVal, maxLen) {
 function askConfirm(msg) { return dlgShell(esc(msg), false); }
 function askInput(title, def, maxLen) { return dlgShell(esc(title), true, def, maxLen); }
 
+/* 回到前台自动补同步 + 下拉刷新 + 点状态胶囊手动同步 */
+function setupSyncGestures() {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && settings.token && !syncing) {
+      scheduleSync();
+    }
+  });
+  const chip = $('#sync-chip');
+  if (chip) {
+    chip.style.cursor = 'pointer';
+    chip.onclick = () => { sfx('tap'); doSync('manual'); };
+  }
+  const bar = document.createElement('div');
+  bar.className = 'pull-bar';
+  bar.innerHTML = '<span class="pull-ico">⟳</span><span class="pull-txt">下拉同步</span>';
+  document.body.appendChild(bar);
+  let startY = -1; let dy = 0; let active = false;
+  const top = () => window.scrollY || document.documentElement.scrollTop || 0;
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1 && top() <= 0) { startY = e.touches[0].clientY; dy = 0; active = true; }
+    else active = false;
+  }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (!active) return;
+    dy = e.touches[0].clientY - startY;
+    if (dy <= 0) { bar.classList.remove('show'); return; }
+    const p = Math.min(1, dy / 80);
+    bar.classList.add('show');
+    bar.style.transform = `translateY(${Math.min(dy * 0.5, 44)}px)`;
+    bar.querySelector('.pull-txt').textContent = dy > 80 ? '松开立即同步' : '下拉同步';
+    bar.querySelector('.pull-ico').style.transform = `rotate(${p * 360}deg)`;
+    if (dy > 80 && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const endPull = () => {
+    if (!active) return;
+    active = false;
+    if (dy > 80) {
+      bar.classList.add('loading');
+      bar.querySelector('.pull-txt').textContent = '同步中…';
+      doSync('manual').finally(() => {
+        bar.classList.remove('show', 'loading');
+        bar.style.transform = '';
+      });
+    } else {
+      bar.classList.remove('show');
+      bar.style.transform = '';
+    }
+    dy = 0;
+  };
+  window.addEventListener('touchend', endPull);
+  window.addEventListener('touchcancel', endPull);
+}
+
 function setNum(el, cents) {
   const prev = el._val == null ? cents : el._val;
   el._val = cents;
@@ -3093,7 +3146,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v111 · 2026-11-30';
+const APP_VER = 'v112 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3547,6 +3600,7 @@ window.addEventListener('appinstalled', () => {
     hideSplash();
     try { history.replaceState({ lid: state.ledgerId, gs: null }, ''); } catch (e) { /* ignore */ }
     setupBackHandling();
+    setupSyncGestures();
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
       // 部署新版本后自动刷新；首次接管不刷新，避免多余重载

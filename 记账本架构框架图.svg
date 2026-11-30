@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2020" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+  <defs>
+    <style>
+      .lbl { font-size: 26px; fill: #1b1d21; font-weight: 600; }
+      .box { fill: #f2f3f7; stroke: #c9cdd6; stroke-width: 2; rx: 12; }
+      .boxp { fill: #e9e8f0; stroke: #8888d0; stroke-width: 2; rx: 12; }
+      .bt { font-size: 22px; fill: #1b1d21; text-anchor: middle; dominant-baseline: middle; }
+      .btw { font-size: 22px; fill: #ffffff; text-anchor: middle; dominant-baseline: middle; font-weight: 600; }
+      .colh { font-size: 24px; fill: #6666a8; font-weight: 600; text-anchor: middle; }
+      .bigbox { fill: #f7f7fb; stroke: #8888d0; stroke-width: 2.5; rx: 18; }
+      .bigtitle { font-size: 24px; fill: #6666a8; font-weight: 700; text-anchor: middle; }
+      .dashed { stroke: #c9cdd6; stroke-width: 2; stroke-dasharray: 6 8; }
+    </style>
+  </defs>
+
+  <!-- 左侧分层标签 + 虚线分隔轴 -->
+  <line class="dashed" x1="250" y1="20" x2="250" y2="2000"/>
+  <line class="dashed" x1="250" y1="190" x2="1580" y2="190"/>
+  <line class="dashed" x1="250" y1="340" x2="1580" y2="340"/>
+  <line class="dashed" x1="250" y1="500" x2="1580" y2="500"/>
+  <line class="dashed" x1="250" y1="640" x2="1580" y2="640"/>
+  <line class="dashed" x1="250" y1="1130" x2="1580" y2="1130"/>
+  <line class="dashed" x1="250" y1="1470" x2="1580" y2="1470"/>
+  <line class="dashed" x1="250" y1="1740" x2="1580" y2="1740"/>
+
+  <text class="lbl" x="30" y="105">定位/目标层</text>
+  <text class="lbl" x="30" y="270">核心用户层</text>
+  <text class="lbl" x="30" y="425">核心场景层</text>
+  <text class="lbl" x="30" y="575">端/渠道层</text>
+  <text class="lbl" x="30" y="880">子系统/模块层</text>
+  <text class="lbl" x="30" y="1300">中台服务层</text>
+  <text class="lbl" x="30" y="1610">数据/资产层</text>
+  <text class="lbl" x="30" y="1880">基础服务/依赖层</text>
+
+  <!-- 1 定位/目标层：屋顶 -->
+  <polygon points="915,30 1560,120 270,120" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+  <text x="915" y="72" font-size="24" fill="#6666a8" font-weight="700" text-anchor="middle">产品目标：一家人的记账本 —— 记得快 · 自动同步 · 和好友一起比着省</text>
+  <text x="915" y="102" font-size="18" fill="#6b7078" text-anchor="middle">手机 App + 电脑网页，每一笔都明明白白</text>
+
+  <!-- 2 核心用户层：3 个人形 -->
+  <g transform="translate(560,200)">
+    <circle cx="0" cy="28" r="22" fill="none" stroke="#1b1d21" stroke-width="5"/>
+    <path d="M -34 96 Q 0 52 34 96" fill="none" stroke="#1b1d21" stroke-width="5"/>
+    <text class="bt" x="0" y="122">我（账本主人）</text>
+  </g>
+  <g transform="translate(915,200)">
+    <circle cx="0" cy="28" r="22" fill="none" stroke="#6666a8" stroke-width="5"/>
+    <path d="M -34 96 Q 0 52 34 96" fill="none" stroke="#6666a8" stroke-width="5"/>
+    <text class="bt" x="0" y="122">家人（爸爸 · 妈妈）</text>
+  </g>
+  <g transform="translate(1270,200)">
+    <circle cx="0" cy="28" r="22" fill="none" stroke="#8888d0" stroke-width="5"/>
+    <path d="M -34 96 Q 0 52 34 96" fill="none" stroke="#8888d0" stroke-width="5"/>
+    <text class="bt" x="0" y="122">好友（runrun 搭子）</text>
+  </g>
+
+  <!-- 3 核心场景层：云朵 -->
+  <g fill="#e9e8f0" stroke="#8888d0" stroke-width="2">
+    <ellipse cx="430" cy="420" rx="130" ry="46"/>
+    <text class="bt" x="430" y="420" fill="#1b1d21">日常记账</text>
+    <ellipse cx="700" cy="420" rx="130" ry="46"/>
+    <text class="bt" x="700" y="420" fill="#1b1d21">旅游目的地账</text>
+    <ellipse cx="970" cy="420" rx="130" ry="46"/>
+    <text class="bt" x="970" y="420" fill="#1b1d21">应援 · 线下活动</text>
+    <ellipse cx="1240" cy="420" rx="120" ry="46"/>
+    <text class="bt" x="1240" y="420" fill="#1b1d21">游戏开销</text>
+    <ellipse cx="1470" cy="420" rx="100" ry="46"/>
+    <text class="bt" x="1470" y="420" fill="#1b1d21">共享对比</text>
+  </g>
+
+  <!-- 4 端/渠道层 -->
+  <g>
+    <rect x="290" y="540" width="300" height="72" class="box"/>
+    <text class="bt" x="440" y="576">手机 App（APK）</text>
+    <rect x="620" y="540" width="290" height="72" class="box"/>
+    <text class="bt" x="765" y="576">电脑网页版</text>
+    <rect x="940" y="540" width="290" height="72" class="box"/>
+    <text class="bt" x="1085" y="576">PWA 添加到桌面</text>
+    <rect x="1260" y="540" width="300" height="72" class="box"/>
+    <text class="bt" x="1410" y="576">手机浏览器直开</text>
+  </g>
+
+  <!-- 5 子系统/模块层：4 列 -->
+  <g>
+    <text class="colh" x="455" y="690">记账系统</text>
+    <rect x="300" y="710" width="310" height="66" class="box"/><text class="bt" x="455" y="743">记一笔 · 两下完成</text>
+    <rect x="300" y="792" width="310" height="66" class="box"/><text class="bt" x="455" y="825">📷 拍照 OCR 识别</text>
+    <rect x="300" y="874" width="310" height="66" class="box"/><text class="bt" x="455" y="907">四则运算金额 50/2→25</text>
+    <rect x="300" y="956" width="310" height="66" class="box"/><text class="bt" x="455" y="989">批量移动 · 改日期</text>
+    <rect x="300" y="1038" width="310" height="66" class="box"/><text class="bt" x="455" y="1071">关联小账本 · 合并行</text>
+
+    <text class="colh" x="790" y="690">呈现系统</text>
+    <rect x="635" y="710" width="310" height="66" class="box"/><text class="bt" x="790" y="743">日历总览 · 滑动换月</text>
+    <rect x="635" y="792" width="310" height="66" class="box"/><text class="bt" x="790" y="825">明细 · 搜索 · 多选</text>
+    <rect x="635" y="874" width="310" height="66" class="box"/><text class="bt" x="790" y="907">统计饼图 · 柱状交互</text>
+    <rect x="635" y="956" width="310" height="66" class="box"/><text class="bt" x="790" y="989">月 ⇄ 年切换 · 年度总结</text>
+    <rect x="635" y="1038" width="310" height="66" class="box"/><text class="bt" x="790" y="1071">导出 CSV 账单</text>
+
+    <text class="colh" x="1125" y="690">账目系统</text>
+    <rect x="970" y="710" width="310" height="66" class="box"/><text class="bt" x="1125" y="743">主账本 + 小账本</text>
+    <rect x="970" y="792" width="310" height="66" class="box"/><text class="bt" x="1125" y="825">分组：旅游/线下/其他</text>
+    <rect x="970" y="874" width="310" height="66" class="box"/><text class="bt" x="1125" y="907">游戏账条 · 自定义分类</text>
+    <rect x="970" y="956" width="310" height="66" class="box"/><text class="bt" x="1125" y="989">分类回收站 · 30 天</text>
+    <rect x="970" y="1038" width="310" height="66" class="box"/><text class="bt" x="1125" y="1071">同行人 · 照片头像</text>
+
+    <text class="colh" x="1460" y="690">共享系统</text>
+    <rect x="1305" y="710" width="275" height="66" class="box"/><text class="bt" x="1442" y="743">实时双人时间轴</text>
+    <rect x="1305" y="792" width="275" height="66" class="box"/><text class="bt" x="1442" y="825">本日 / 本周切换</text>
+    <rect x="1305" y="874" width="275" height="66" class="box"/><text class="bt" x="1442" y="907">贴表情 · 写评论</text>
+    <rect x="1305" y="956" width="275" height="66" class="box"/><text class="bt" x="1442" y="989">共享链接互连</text>
+    <rect x="1305" y="1038" width="275" height="66" class="box"/><text class="bt" x="1442" y="1071">账号资料条</text>
+  </g>
+
+  <!-- 6 中台服务层 -->
+  <rect x="290" y="1160" width="1290" height="280" class="bigbox"/>
+  <text class="bigtitle" x="935" y="1195">核心引擎</text>
+  <rect x="330" y="1220" width="380" height="180" class="boxp"/>
+  <text x="520" y="1252" font-size="22" font-weight="700" fill="#1b1d21" text-anchor="middle">同步引擎</text>
+  <text class="bt" x="520" y="1292">LWW 按更新时间合并</text>
+  <text class="bt" x="520" y="1330">墓碑软删除 · 30 天可恢复</text>
+  <text class="bt" x="520" y="1368">createdAt 等元数据保护</text>
+  <rect x="750" y="1220" width="380" height="180" class="boxp"/>
+  <text x="940" y="1252" font-size="22" font-weight="700" fill="#1b1d21" text-anchor="middle">数据模型</text>
+  <text class="bt" x="940" y="1292">记录 · 分类 · 账本</text>
+  <text class="bt" x="940" y="1330">同伴 · 评论 · 资料</text>
+  <text class="bt" x="940" y="1368">tripId 标签 · linkLid 关联</text>
+  <rect x="1170" y="1220" width="380" height="180" class="boxp"/>
+  <text x="1360" y="1252" font-size="22" font-weight="700" fill="#1b1d21" text-anchor="middle">交互引擎</text>
+  <text class="bt" x="1360" y="1292">音效 / 震动独立开关</text>
+  <text class="bt" x="1360" y="1330">长按多选 · 滑动换月</text>
+  <text class="bt" x="1360" y="1368">自定义弹窗 · 底部弹层</text>
+
+  <!-- 7 数据/资产层 -->
+  <rect x="290" y="1500" width="1290" height="210" class="bigbox"/>
+  <text class="bigtitle" x="935" y="1535">数据与资产</text>
+  <rect x="330" y="1560" width="290" height="110" class="box"/><text class="bt" x="475" y="1600">GitHub 私有 Gist</text><text x="475" y="1636" font-size="18" fill="#6b7078" text-anchor="middle">账本唯一真源</text>
+  <rect x="650" y="1560" width="290" height="110" class="box"/><text class="bt" x="795" y="1600">本机存储</text><text x="795" y="1636" font-size="18" fill="#6b7078" text-anchor="middle">离线可记账</text>
+  <rect x="970" y="1560" width="290" height="110" class="box"/><text class="bt" x="1115" y="1600">Cloudflare Pages</text><text x="1115" y="1636" font-size="18" fill="#6b7078" text-anchor="middle">主站点 · App 内核</text>
+  <rect x="1290" y="1560" width="260" height="110" class="box"/><text class="bt" x="1420" y="1600">GitHub Pages</text><text x="1420" y="1636" font-size="18" fill="#6b7078" text-anchor="middle">备用站点</text>
+
+  <!-- 8 基础服务/依赖层 -->
+  <rect x="290" y="1770" width="1290" height="200" class="bigbox"/>
+  <text class="bigtitle" x="935" y="1805">依赖与基础服务</text>
+  <rect x="330" y="1830" width="230" height="100" class="box"/><text class="bt" x="445" y="1880">GitHub API</text>
+  <rect x="590" y="1830" width="230" height="100" class="box"/><text class="bt" x="705" y="1880">Capacitor 壳</text>
+  <rect x="850" y="1830" width="230" height="100" class="box"/><text class="bt" x="965" y="1880">Service Worker</text>
+  <rect x="1110" y="1830" width="230" height="100" class="box"/><text class="bt" x="1225" y="1880">WebAudio · 震动</text>
+  <rect x="1370" y="1830" width="180" height="100" class="box"/><text class="bt" x="1460" y="1880">OCR 引擎</text>
+</svg>
