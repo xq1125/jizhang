@@ -1511,29 +1511,75 @@ async function getOcrWorker() {
   });
   return ocrWorker;
 }
+function ocrRecord(entry) {
+  try {
+    const arr = JSON.parse(localStorage.getItem('jz-ocr-log') || '[]');
+    arr.unshift(Object.assign({ t: Date.now() }, entry));
+    localStorage.setItem('jz-ocr-log', JSON.stringify(arr.slice(0, 20)));
+  } catch (e) { /* ignore */ }
+}
+async function shrinkImage(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 1600;
+      const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      if (scale >= 1) { URL.revokeObjectURL(img.src); resolve(file); return; }
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      c.toBlob((b) => resolve(b || file), 'image/jpeg', 0.92);
+    };
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+}
 async function recognizeImage(file) {
   ocrLastPct = -1;
   toast('📷 准备识别引擎…');
   try {
     const worker = await getOcrWorker();
+    const img = await shrinkImage(file);
     toast('📷 识别中…');
-    const { data } = await worker.recognize(file);
-    showRecognizeResult((data && data.text) || '');
+    const { data } = await worker.recognize(img);
+    const text = (data && data.text) || '';
+    const cands = countAmounts(text);
+    ocrRecord({ chars: text.replace(/\s/g, '').length, cands });
+    if (!text.replace(/\s/g, '').length) {
+      toast('照片上没识别出文字——建议用【截图】代替拍照，或拍正对屏幕清晰图', true);
+      sfx('error');
+      return;
+    }
+    showRecognizeResult(text);
   } catch (e) {
     ocrWorker = null;
+    ocrRecord({ chars: 0, cands: 0, err: (e && e.message) || String(e) });
     toast('识别失败：' + (e && e.message ? e.message : '请重试，或把截图发我代录'), true);
     sfx('error');
   }
+}
+const AMT_RE = /(?:[¥￥]\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:\.\d{1,2})?)\s*元|实付[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|金额[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|合计[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|需付款[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?)|到手价[:：]?\s*[¥￥]?\s*(\d+(?:[.,]\d{1,2})?))/g;
+function countAmounts(text) {
+  const clean = String(text || '').replace(/\r/g, '');
+  let m; let n = 0;
+  AMT_RE.lastIndex = 0;
+  while ((m = AMT_RE.exec(clean))) {
+    const amt = (m[1] || m[2] || m[3] || m[4] || m[5] || m[6] || m[7] || '').replace(/,/g, '.');
+    if (amt && /^\d+(\.\d{1,2})?$/.test(amt) && Number(amt) > 0) n += 1;
+  }
+  return n;
 }
 function showRecognizeResult(text) {
   const clean = String(text || '').replace(/\r/g, '');
   const lines = clean.split('\n').map((l) => l.trim()).filter(Boolean);
   const cands = [];
   const seen = new Set();
-  const re = /(?:[¥￥]\s*(\d+(?:[.,]\d{1,2})?)|实付[:：]?\s*(\d+(?:[.,]\d{1,2})?)|金额[:：]?\s*(\d+(?:[.,]\d{1,2})?)|合计[:：]?\s*(\d+(?:[.,]\d{1,2})?))/g;
+  const re = new RegExp(AMT_RE.source, 'g');
   let m;
   while ((m = re.exec(clean))) {
-    let amt = (m[1] || m[2] || m[3] || m[4] || '').replace(/,/g, '.');
+    let amt = (m[1] || m[2] || m[3] || m[4] || m[5] || m[6] || m[7] || '').replace(/,/g, '.');
     if (!amt || !/^\d+(\.\d{1,2})?$/.test(amt) || Number(amt) <= 0) continue;
     const pos = clean.slice(0, m.index).split('\n').length - 1;
     let label = '';
@@ -3275,7 +3321,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v126 · 2026-11-30';
+const APP_VER = 'v127 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3332,6 +3378,13 @@ function renderSettings() {
       <button class="mini" data-crest="${esc(x.id)}">恢复</button>
     </div>`;
   }).join('') || '<div class="dp-empty">回收站是空的</div>';
+  let ocrLogArr = [];
+  try { ocrLogArr = JSON.parse(localStorage.getItem('jz-ocr-log') || '[]'); } catch (e) { /* ignore */ }
+  const ocrLogRows = ocrLogArr.slice(0, 10).map((e) => {
+    const tm = new Date(e.t).toLocaleString('zh-CN', { hour12: false });
+    const detail = e.err ? `失败：${e.err}` : (e.chars ? `文字 ${e.chars} 字 · 金额 ${e.cands} 个` : '没识别出文字');
+    return `<div class="mrow"><span class="mico">📷</span><span class="mname">${tm}<em>${esc(detail)}</em></span></div>`;
+  }).join('') || '<div class="dp-empty">还没有识别记录</div>';
   initExportState();
   view.innerHTML = `
     <div class="card card-compact">
@@ -3357,6 +3410,10 @@ function renderSettings() {
     <div class="card">
       <div class="chart-title">分类回收站</div>
       ${trashRows}
+    </div>
+    <div class="card">
+      <div class="chart-title">拍照识别日志（最近 10 次）</div>
+      ${ocrLogRows}
     </div>
     <div class="card">
       <div class="chart-title">导出账单</div>
