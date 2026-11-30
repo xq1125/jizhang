@@ -3093,7 +3093,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v108 · 2026-11-30';
+const APP_VER = 'v109 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3353,6 +3353,7 @@ function renderSettings() {
 function renderAcctBar() {
   const bar = $('#acct-bar');
   if (!bar) return;
+  bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 18px 2px;max-width:520px;margin:0 auto;justify-content:flex-start;text-align:left;';
   const my = state.profile || {};
   bar.innerHTML = `<span class="qt-ava sm" id="qt-me">${avaHtml(my.avatar)}</span>
     <div class="qt-line"><b>${esc(my.name || '我')}</b><span>${esc(my.sign || '点这里写签名')}</span></div>
