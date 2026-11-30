@@ -1531,18 +1531,25 @@ function showRecognizeResult(text) {
     });
     return;
   }
-  const opts = cands.map((c) => ({ id: c.amt, label: `¥${c.amt}${c.label ? '　' + c.label : ''}` }));
-  opts.push({ id: '__manual', label: '✏️ 手动填写' });
-  openSheet(`识别到 ${cands.length} 个金额，点一条去记账`, opts, '', (id) => {
-    openForm(null);
-    if (id !== '__manual') {
-      state.form.amount = id;
+  const pickCandidate = () => {
+    const opts = cands.map((c) => ({ id: c.amt, label: `¥${c.amt}${c.label ? '　' + c.label : ''}` }));
+    opts.push({ id: '__manual', label: '✏️ 手动填写' });
+    openSheet(`识别到 ${cands.length} 个金额，点一条去记账`, opts, '', (id) => {
+      if (id === '__manual') { openForm(null); return; }
       const c = cands.find((x) => x.amt === id);
-      if (c && c.label) state.form.note = c.label;
-    }
-    render();
-    sfx('tap');
-  });
+      if (!c) return;
+      askConfirm(`📷 识别结果\n\n¥${c.amt}${c.label ? '\n词条：' + c.label : '\n（未识别到商品名）'}\n\n确认用它记账？`).then((ok) => {
+        if (!ok) { pickCandidate(); return; }
+        openForm(null);
+        state.form.amount = c.amt;
+        if (c.label) state.form.note = c.label;
+        render();
+        sfx('tap');
+        buzz(12);
+      });
+    });
+  };
+  pickCandidate();
 }
 
 /* ---------------- 记一笔 ---------------- */
@@ -3221,7 +3228,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v122 · 2026-11-30';
+const APP_VER = 'v123 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
