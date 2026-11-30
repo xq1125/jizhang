@@ -160,7 +160,14 @@
     return data;
   }
 
-  const JZ = { syncNow, mergeList, findGist, readLedger, readLedgerById, GIST_FILE };
+  async function getLedgerRawUrl(gistId, token) {
+    const g = await gh('/gists/' + gistId, {}, token);
+    const login = g.owner && g.owner.login;
+    if (!login) throw new Error('无法生成分享链接');
+    return `https://gist.githubusercontent.com/${login}/${gistId}/raw/${GIST_FILE}`;
+  }
+
+  const JZ = { syncNow, mergeList, findGist, readLedger, readLedgerById, getLedgerRawUrl, GIST_FILE };
   if (typeof module !== 'undefined' && module.exports) module.exports = JZ;
   else global.JZ = JZ;
 })(typeof window !== 'undefined' ? window : globalThis);

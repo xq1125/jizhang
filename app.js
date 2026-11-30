@@ -406,13 +406,13 @@ function statsForRange(from, to) {
   };
 }
 
-/* 统计页范围：月模式取 statsMonth，年模式取 statsYear */
+/* 统计页范围：月模式取顶部所选月份，年模式取该月所在年份 */
 function statsPeriodRange() {
-  if (state.statsMode === 'year') return [`${state.statsYear}-01-01`, `${state.statsYear}-12-31`];
-  const y = Number(state.statsMonth.slice(0, 4));
-  const m = Number(state.statsMonth.slice(5, 7));
+  if (state.statsMode === 'year') return [`${state.month.slice(0, 4)}-01-01`, `${state.month.slice(0, 4)}-12-31`];
+  const y = Number(state.month.slice(0, 4));
+  const m = Number(state.month.slice(5, 7));
   const last = new Date(y, m, 0).getDate();
-  return [`${state.statsMonth}-01`, `${state.statsMonth}-${pad2(last)}`];
+  return [`${state.month}-01`, `${state.month}-${pad2(last)}`];
 }
 function pickMonthYear(initY, initM, cb) {
   const ms = monthList();
@@ -470,7 +470,7 @@ function renderHeader() {
   let pFrom = ''; let pTo = '';
   if (statsView) {
     [pFrom, pTo] = statsPeriodRange();
-    $('.hero-k').textContent = state.statsMode === 'year' ? `${state.statsYear}年支出` : `${Number(state.statsMonth.slice(5, 7))}月支出`;
+    $('.hero-k').textContent = state.statsMode === 'year' ? `${state.month.slice(0, 4)}年支出` : `${Number(state.month.slice(5, 7))}月支出`;
   } else {
     $('.hero-k').textContent = main ? '本月支出'
       : (grpH ? grpH.name + '总支出'
@@ -486,26 +486,15 @@ function renderHeader() {
   const hw = $('#hero-who');
   if (hw) {
     if (statsView) {
-      const mLab = `${Number(state.statsMonth.slice(5, 7))}月`;
-      hw.innerHTML = `<div class="hero-period">
-        <button class="pchip ${state.statsMode === 'month' ? 'on' : ''}" id="hp-month">${mLab}</button>
-        <button class="pchip ${state.statsMode === 'year' ? 'on' : ''}" id="hp-year">${state.statsYear}年</button>
-      </div><div class="hp-tip">点切换 · 长按/双击选</div>`;
+      const lab = state.statsMode === 'year' ? `${state.month.slice(0, 4)}年` : `${Number(state.month.slice(5, 7))}月`;
+      hw.innerHTML = `<button class="pchip mode-toggle" id="hp-toggle">${lab} ⇄</button>`;
       hw.hidden = false;
-      const bm = hw.querySelector('#hp-month');
-      const by = hw.querySelector('#hp-year');
-      const openM = () => pickMonthYear(Number(state.statsMonth.slice(0, 4)), Number(state.statsMonth.slice(5, 7)), (y, m) => {
-        state.statsMonth = `${y}-${pad2(m)}`;
-        state.statsMode = 'month';
+      hw.querySelector('#hp-toggle').onclick = () => {
+        state.statsMode = state.statsMode === 'month' ? 'year' : 'month';
+        sfx('tap');
+        buzz(8);
         render();
-      });
-      const openY = () => pickYear(state.statsYear, (y) => { state.statsYear = y; state.statsMode = 'year'; render(); });
-      bm.onclick = () => { if (lpFired) { lpFired = false; return; } state.statsMode = 'month'; sfx('tap'); render(); };
-      by.onclick = () => { if (lpFired) { lpFired = false; return; } state.statsMode = 'year'; sfx('tap'); render(); };
-      bm.ondblclick = openM;
-      by.ondblclick = openY;
-      attachLongPress(bm, openM);
-      attachLongPress(by, openY);
+      };
     } else {
       const curL = state.allLedgers.find((L) => L.id === state.ledgerId && !L.deleted);
       const isSub = curL && curL.id !== 'main';
@@ -2441,7 +2430,7 @@ function renderStats() {
       <canvas id="bars"></canvas>
     </div>
     ${isYear ? `<div class="card">
-      <div class="chart-title">📅 ${state.statsYear} 年度总结</div>
+      <div class="chart-title">📅 ${state.month.slice(0, 4)} 年度总结</div>
       <div class="sum-grid">
         <div><span>总支出</span><b>¥${fmt(s.expense)}</b></div>
         <div><span>总收入</span><b>¥${fmt(s.income)}</b></div>
@@ -2461,12 +2450,12 @@ function renderStats() {
     for (const b of s.byMonth) ymap[b.month] = b;
     cols = [];
     for (let mm = 1; mm <= 12; mm++) {
-      const k = `${state.statsYear}-${pad2(mm)}`;
+      const k = `${state.month.slice(0, 4)}-${pad2(mm)}`;
       const b = ymap[k] || { expense: 0, income: 0 };
-      cols.push({ label: String(mm), tipDate: `${state.statsYear}年${mm}月`, exp: b.expense, inc: b.income, tick: true });
+      cols.push({ label: String(mm), tipDate: `${state.month.slice(0, 4)}年${mm}月`, exp: b.expense, inc: b.income, tick: true });
     }
   } else if (main) {
-    const [y2, m2] = state.statsMonth.split('-').map(Number);
+    const [y2, m2] = state.month.split('-').map(Number);
     const days = new Date(y2, m2, 0).getDate();
     const expByDay = {}, incByDay = {};
     for (const d of s.daily) {
@@ -2596,7 +2585,6 @@ function renderStats() {
       const c = state.allCategories.find((x) => (x.id === key || x.name === key) && !x.deleted);
       if (!c) return;
       sfx('tap');
-      if (state.ledgerId === 'main' && state.statsMode === 'month') state.month = state.statsMonth;
       state.catFilter = c.id;
       state.search = '';
       state.dayFilter = null;
@@ -2617,14 +2605,22 @@ function hhmm(ts) {
   return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 async function loadShareData(force) {
-  const id = settings.friendGistId;
-  if (!id) return null;
-  if (!force && shareCache.id === id && Date.now() - shareCache.at < 60000) return shareCache;
+  const src = settings.friendGistId;
+  if (!src) return null;
+  if (!force && shareCache.id === src && Date.now() - shareCache.at < 60000) return shareCache;
   try {
-    const data = await JZ.readLedgerById(id);
-    shareCache.id = id; shareCache.at = Date.now(); shareCache.data = data; shareCache.err = '';
+    let data;
+    if (/^https?:/i.test(src)) {
+      const res = await fetch(src + (src.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now());
+      if (!res.ok) throw new Error('读取失败 HTTP ' + res.status);
+      data = JSON.parse(await res.text());
+    } else {
+      data = await JZ.readLedgerById(src);
+    }
+    if (!data || !Array.isArray(data.records)) throw new Error('对方账本格式异常');
+    shareCache.id = src; shareCache.at = Date.now(); shareCache.data = data; shareCache.err = '';
   } catch (e) {
-    shareCache.id = id; shareCache.at = Date.now(); shareCache.err = e.message;
+    shareCache.id = src; shareCache.at = Date.now(); shareCache.err = e.message;
   }
   return shareCache;
 }
@@ -2634,17 +2630,21 @@ function renderShare() {
     view.innerHTML = `
       <div class="card">
         <div class="chart-title">👥 好友共享时间轴</div>
-        <div class="set-help">和好友互填对方的账本 ID 后，这里会实时显示两个人每一笔花钱的时间轴——谁买的、几点、多少钱、各自花了多少、合计多少，一目了然。</div>
-        <div class="frow"><span class="fk">好友ID</span><input id="fs-id" class="lt-search" placeholder="粘贴好友发来的账本ID" value="${esc(settings.friendGistId)}"></div>
+        <div class="set-help">和好友互发"共享链接"（点下面的按钮生成复制），把对方的链接粘贴进来，这里就会实时显示两个人每一笔花钱的时间轴——谁买的、几点、多少钱、各自花了多少、合计多少。</div>
+        <div class="frow"><span class="fk">好友链接</span><input id="fs-id" class="lt-search" placeholder="粘贴好友发来的共享链接" value="${esc(settings.friendGistId)}"></div>
         <div class="frow"><span class="fk">好友名</span><input id="fs-name" class="lt-search" placeholder="好友昵称" value="${esc(settings.friendName)}"></div>
         <div class="frow"><span class="fk">好友头像</span><input id="fs-avatar" class="lt-search" placeholder="一个表情，如 🐱" value="${esc(settings.friendAvatar)}"></div>
-        <button class="mini" id="fs-mine">📋 复制我的账本ID（发给好友）</button>
+        <button class="mini" id="fs-mine">📋 生成并复制我的共享链接</button>
         <button class="btn-primary" id="fs-save" style="margin-top:10px">保存并连接</button>
       </div>`;
-    view.querySelector('#fs-mine').onclick = () => {
-      if (!settings.gistId) { toast('你还没建立云端账本：先设置好 Token 并立即同步', true); return; }
-      if (navigator.clipboard) navigator.clipboard.writeText(settings.gistId).then(() => toast('你的账本ID已复制，发给好友吧'), () => prompt('你的账本ID：', settings.gistId));
-      else prompt('你的账本ID：', settings.gistId);
+    view.querySelector('#fs-mine').onclick = async () => {
+      if (!settings.gistId || !settings.token) { toast('你还没建立云端账本：先设置好 Token 并立即同步', true); return; }
+      try {
+        const url = await JZ.getLedgerRawUrl(settings.gistId, settings.token);
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('共享链接已复制，发给好友吧'), () => prompt('我的共享链接：', url));
+        else prompt('我的共享链接：', url);
+        sfx('coin');
+      } catch (e) { toast('生成失败：' + e.message, true); }
     };
     view.querySelector('#fs-save').onclick = () => {
       settings.friendGistId = view.querySelector('#fs-id').value.trim();
@@ -2858,7 +2858,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v82 · 2026-11-30';
+const APP_VER = 'v83 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3063,6 +3063,11 @@ function renderSettings() {
 
 /* ---------------- 渲染入口 ---------------- */
 function render() {
+  const shareTab = state.tab === 'share';
+  const lr = $('#ledger-row');
+  if (lr) lr.style.display = shareTab ? 'none' : '';
+  const heroEl = document.querySelector('.hero');
+  if (heroEl) heroEl.style.display = shareTab ? 'none' : '';
   renderHeader();
   renderLedgers();
   document.querySelectorAll('.tab').forEach((t) => {
