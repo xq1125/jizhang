@@ -3093,7 +3093,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v109 · 2026-11-30';
+const APP_VER = 'v110 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3152,7 +3152,7 @@ function renderSettings() {
   }).join('') || '<div class="dp-empty">回收站是空的</div>';
   initExportState();
   view.innerHTML = `
-    <div class="card">
+    <div class="card card-compact">
       <div class="chart-title">交互体验</div>
       <div class="frow"><span class="fk" style="width:auto;flex:1">音效</span>
         <button class="mini" id="sound-toggle">${settings.sound ? '已开启' : '已关闭'}</button></div>
