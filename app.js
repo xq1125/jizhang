@@ -2692,7 +2692,7 @@ function renderShare() {
     const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
     const fd = (x) => `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
     from = fd(mon); to = fd(sun);
-    rangeLabel = `${mon.getMonth() + 1}月${mon.getDate()}日(${WEEK[mon.getDay()]}) ~ ${sun.getMonth() + 1}月${sun.getDate()}日(${WEEK[sun.getDay()]})`;
+    rangeLabel = `${mon.getMonth() + 1}月${mon.getDate()}日 ~ ${sun.getMonth() + 1}月${sun.getDate()}日`;
   }
   const inRange = (r) => r.date >= from && r.date <= to;
   const mine = state.allRecords.filter((r) => !r.deleted && !r.mirror && inRange(r));
@@ -2976,7 +2976,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v97 · 2026-11-30';
+const APP_VER = 'v98 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
