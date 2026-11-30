@@ -360,6 +360,17 @@ function dlgShell(msgHtml, withInput, defVal, maxLen) {
 function askConfirm(msg) { return dlgShell(esc(msg), false); }
 function askInput(title, def, maxLen) { return dlgShell(esc(title), true, def, maxLen); }
 
+/* 全局轻震动：任何可交互元素按下都有触感反馈 */
+function setupHaptics() {
+  document.addEventListener('pointerdown', (e) => {
+    if (!settings || !settings.vibrate) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('button, a, .lchip, .cat, .rrow, .cal-cell, .sheet-item, .tab, .legend-item, .mp-item, .pchip, .seg-opt, .who-btn, input[type=range]')) {
+      try { if (navigator.vibrate) navigator.vibrate(5); } catch (err) { /* ignore */ }
+    }
+  }, { passive: true });
+}
+
 /* 回到前台自动补同步 + 下拉刷新 + 点状态胶囊手动同步 */
 function setupSyncGestures() {
   document.addEventListener('visibilitychange', () => {
@@ -3146,7 +3157,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v112 · 2026-11-30';
+const APP_VER = 'v113 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3601,6 +3612,7 @@ window.addEventListener('appinstalled', () => {
     try { history.replaceState({ lid: state.ledgerId, gs: null }, ''); } catch (e) { /* ignore */ }
     setupBackHandling();
     setupSyncGestures();
+    setupHaptics();
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
       // 部署新版本后自动刷新；首次接管不刷新，避免多余重载
