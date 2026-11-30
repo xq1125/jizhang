@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -45,14 +45,16 @@ function loadData() {
       ledgers: Array.isArray(d.ledgers) ? d.ledgers : [],
       people: Array.isArray(d.people) ? d.people : [],
       comments: Array.isArray(d.comments) ? d.comments : [],
+      profile: d.profile && typeof d.profile === 'object' ? d.profile : {},
     };
-  } catch (e) { return { records: [], categories: [], ledgers: [], people: [], comments: [] }; }
+  } catch (e) { return { records: [], categories: [], ledgers: [], people: [], comments: [], profile: {} }; }
 }
 function persist() {
   try {
     localStorage.setItem(LS_DATA, JSON.stringify({
       records: state.allRecords, categories: state.allCategories,
       ledgers: state.allLedgers, people: state.allPeople, comments: state.allComments,
+      profile: state.profile,
     }));
     return true;
   } catch (e) {
@@ -110,6 +112,7 @@ const state = {
   allLedgers: [],
   allPeople: [],
   allComments: [],
+  profile: {},
   records: [],
   categories: [],
   ledgers: [],
@@ -124,6 +127,7 @@ function reload() {
   state.allLedgers = d.ledgers;
   state.allPeople = d.people;
   state.allComments = d.comments;
+  state.profile = d.profile;
   state.ledgers = state.allLedgers.filter((L) => !L.deleted);
   if (state.ledgerId !== VIRTUAL_GAMES && state.ledgerId !== VIRTUAL_TRAVELS && state.ledgerId !== VIRTUAL_OFFLINE
     && state.ledgerId !== VIRTUAL_OTHERS
@@ -250,6 +254,7 @@ async function doSync(kind) {
     state.allLedgers = res.ledgers || [];
     state.allPeople = res.people || [];
     state.allComments = res.comments || [];
+    if (res.profile) state.profile = res.profile;
     persist();
     reload();
     if (kind === 'manual') { toast(res.created ? '已创建云端账本并同步 ✓' : '同步完成 ✓'); sfx('sync'); buzz(20); }
@@ -2649,10 +2654,88 @@ async function loadShareData(force) {
   }
   return shareCache;
 }
+function avaHtml(ava) {
+  if (ava && String(ava).indexOf('data:') === 0) return `<img src="${ava}" alt="">`;
+  return esc(ava || '🙂');
+}
+function saveProfile() {
+  state.profile.updatedAt = Date.now();
+  persist();
+  scheduleSync();
+  sfx('coin');
+  toast('资料已更新，好友同步后可见');
+  renderShare();
+}
+function editMyProfile() {
+  const pa = String(state.profile.avatar || '🙂');
+  openSheet('我的资料', [
+    { id: 'ava', label: '🖼️ 头像：' + (pa.indexOf('data:') === 0 ? '照片' : pa) },
+    { id: 'name', label: '📝 名字：' + (state.profile.name || '未设置') },
+    { id: 'sign', label: '✒️ 签名：' + (state.profile.sign || '未设置') },
+  ], '', (act) => {
+    if (act === 'name') {
+      const n = prompt('我的名字：', state.profile.name || '');
+      if (n !== null && n.trim()) { state.profile.name = n.trim().slice(0, 12); saveProfile(); }
+    } else if (act === 'sign') {
+      const s = prompt('个性签名：', state.profile.sign || '');
+      if (s !== null) { state.profile.sign = s.trim().slice(0, 30); saveProfile(); }
+    } else if (act === 'ava') {
+      const opts = AVATAR_EMOJIS.map((e) => ({ id: e, label: e + '　用这个表情' })).concat([{ id: '__img', label: '📷 上传照片' }]);
+      openSheet('选个头像', opts, '', (pick) => {
+        if (pick === '__img') {
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = 'image/*';
+          inp.onchange = () => {
+            const file = inp.files && inp.files[0];
+            if (!file) return;
+            const img = new Image();
+            img.onload = () => {
+              const S = 96;
+              const c = document.createElement('canvas');
+              c.width = S; c.height = S;
+              const cx = c.getContext('2d');
+              const side = Math.min(img.width, img.height);
+              cx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+              try { state.profile.avatar = c.toDataURL('image/jpeg', 0.75); } catch (e) { state.profile.avatar = '📷'; }
+              URL.revokeObjectURL(img.src);
+              saveProfile();
+            };
+            img.onerror = () => { state.profile.avatar = '📷'; saveProfile(); };
+            img.src = URL.createObjectURL(file);
+          };
+          inp.click();
+        } else {
+          state.profile.avatar = pick || '🙂';
+          saveProfile();
+        }
+      });
+    }
+  });
+}
+function qqTitleHtml(fr) {
+  const my = state.profile || {};
+  return `<div class="card qq-title">
+    <span class="qt-ava" id="qt-me">${avaHtml(my.avatar)}</span>
+    <div class="qt-info"><div class="qt-name">${esc(my.name || '我')}</div><div class="qt-sign">${esc(my.sign || '点这里写签名')}</div></div>
+    <button class="mini" id="qt-edit">✏️</button>
+    <div class="qt-friend">
+      <div class="qt-info"><div class="qt-name">${esc(fr.name)}</div><div class="qt-sign">${esc(fr.sign || '')}</div></div>
+      <span class="qt-ava">${avaHtml(fr.avatar)}</span>
+    </div>
+  </div>`;
+}
+function bindQqTitle(view) {
+  const go = () => editMyProfile();
+  const a = view.querySelector('#qt-me');
+  const b = view.querySelector('#qt-edit');
+  if (a) a.onclick = go;
+  if (b) b.onclick = go;
+}
 function renderShare() {
   const view = $('#view');
   if (!settings.friendGistId || state.shareEdit) {
-    view.innerHTML = `
+    view.innerHTML = qqTitleHtml({ name: settings.friendName, avatar: settings.friendAvatar, sign: '' }) + `
       <div class="card">
         <div class="chart-title">👥 好友共享时间轴</div>
         <div class="set-help">和好友互发"共享链接"（点下面的按钮生成复制），把对方的链接粘贴进来，这里就会实时显示两个人每一笔花钱的时间轴——谁买的、几点、多少钱、各自花了多少、合计多少。</div>
@@ -2680,6 +2763,7 @@ function renderShare() {
       if (settings.friendGistId) { sfx('sync'); renderShare(); loadShareData(true).then(() => renderShare()); }
       else renderShare();
     };
+    bindQqTitle(view);
     return;
   }
   const mode = state.shareMode || 'day';
@@ -2715,12 +2799,14 @@ function renderShare() {
   const cmts = {};
   for (const c of state.allComments) {
     if (c.deleted || !c.recId) continue;
-    (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: '我', cid: c.id });
+    (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: (state.profile || {}).name || '我', cid: c.id });
   }
+  const fp = (cache && cache.data && cache.data.profile) || {};
+  const fr = { name: fp.name || settings.friendName, avatar: fp.avatar || settings.friendAvatar, sign: fp.sign || '' };
   if (cache && cache.data && Array.isArray(cache.data.comments)) {
     for (const c of cache.data.comments) {
       if (c.deleted || !c.recId) continue;
-      (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: settings.friendName });
+      (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: fr.name });
     }
   }
   const myTotal = mine.reduce((s, r) => s + (r.type === 'expense' ? r.amount : 0), 0);
@@ -2729,7 +2815,7 @@ function renderShare() {
     const reactHtml = rc.length ? `<div class="tl2-reacts">${rc.map((m) => `<span${m.cid ? ` class="mine" data-cdel="${esc(m.cid)}" title="长按撤掉"` : ''}>${esc(m.val)}<i>${esc(m.who)}</i></span>`).join('')}</div>` : '';
     const card = `<div class="tl2-card">
       <div class="tl2-l1">${esc(x.r.catIcon)} ${esc(x.r.catName)}${x.r.note ? ` <em>${esc(x.r.note)}</em>` : ''}</div>
-      <div class="tl2-l2"><b class="${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</b> · ${x.who === 'me' ? '我' : esc(settings.friendName)}</div>
+      <div class="tl2-l2"><b class="${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</b> · ${x.who === 'me' ? esc((state.profile || {}).name || '我') : esc(fr.name)}</div>
       ${reactHtml}
     </div>`;
     const timeTxt = mode === 'week' ? `${x.r.date.slice(5).replace('-', '/')} ${hhmm(x.r.updatedAt)}` : hhmm(x.r.updatedAt);
@@ -2739,7 +2825,7 @@ function renderShare() {
       <div class="tl2-cell right">${x.who === 'friend' ? card : ''}</div>
     </div>`;
   }).join('') || '<div class="dp-empty">这段时间两个人都还没记账</div>';
-  view.innerHTML = `
+  view.innerHTML = qqTitleHtml(fr) + `
     <div class="card">
       <div class="tl-nav">
         <button class="mini" id="tl-prev">‹</button>
@@ -2759,11 +2845,8 @@ function renderShare() {
     <div class="card list-card tl2-scroll"><div class="tl2-inner">${items}</div></div>
     <div class="card tl-foot">
       <div class="tl-sum"><span>我 ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(myTotal)}</b></div>
-      <div class="tl-sum"><span>${esc(settings.friendName)} ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(friendTotal)}</b></div>
-      <div class="tl-sum total"><span>合计</span><b>¥${fmt(myTotal + friendTotal)}</b></div>
-    </div>
-    <div class="card">
-      <button class="mini" id="tl-edit">⚙️ 修改好友设置</button>
+      <div class="tl-sum mid"><button class="mini" id="tl-edit">⚙️</button><span>合计</span><b class="total-b">¥${fmt(myTotal + friendTotal)}</b></div>
+      <div class="tl-sum"><span>${esc(fr.name)} ${mode === 'week' ? '本周' : '今天'}</span><b>¥${fmt(friendTotal)}</b></div>
     </div>`;
   const shift = (d) => {
     const dt = new Date(day + 'T00:00:00');
@@ -2785,6 +2868,7 @@ function renderShare() {
   view.querySelector('#tl-next').onclick = () => shift(1);
   view.querySelector('#tl-refresh').onclick = () => { loadShareData(true).then(() => renderShare()); sfx('tap'); };
   view.querySelector('#tl-edit').onclick = () => { state.shareEdit = true; renderShare(); };
+  bindQqTitle(view);
   view.querySelectorAll('.tl2-card').forEach((el, i) => {
     if (!rows[i]) return;
     const rid = rows[i].r.id;
@@ -2976,7 +3060,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v99 · 2026-11-30';
+const APP_VER = 'v100 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3376,6 +3460,7 @@ window.addEventListener('appinstalled', () => {
     state.allLedgers = d0.ledgers;
     state.allPeople = d0.people;
     state.allComments = d0.comments;
+    state.profile = d0.profile;
     const h = location.hash.replace('#', '');
     if (['add', 'list', 'stats', 'share', 'set'].includes(h)) state.tab = h;
     const qs = new URLSearchParams(location.search);
