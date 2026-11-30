@@ -1539,11 +1539,16 @@ async function shrinkImage(file) {
 async function recognizeImage(file) {
   ocrLastPct = -1;
   toast('📷 准备识别引擎…');
+  const watchdog = setTimeout(() => {
+    toast('⏱ 引擎 90 秒未就绪：首次需下载 31MB，请保持联网等待；或把截图发我代录', true);
+    sfx('error');
+  }, 90000);
   try {
     const worker = await getOcrWorker();
     const img = await shrinkImage(file);
     toast('📷 识别中…');
     const { data } = await worker.recognize(img);
+    clearTimeout(watchdog);
     const text = (data && data.text) || '';
     const cands = countAmounts(text);
     ocrRecord({ chars: text.replace(/\s/g, '').length, cands });
@@ -1554,9 +1559,23 @@ async function recognizeImage(file) {
     }
     showRecognizeResult(text);
   } catch (e) {
+    clearTimeout(watchdog);
     ocrWorker = null;
     ocrRecord({ chars: 0, cands: 0, err: (e && e.message) || String(e) });
     toast('识别失败：' + (e && e.message ? e.message : '请重试，或把截图发我代录'), true);
+    sfx('error');
+  }
+}
+async function testOcrEngine() {
+  ocrLastPct = -1;
+  toast('🧪 正在启动识别引擎…');
+  try {
+    await getOcrWorker();
+    toast('✅ 引擎就绪，可以拍照识别了');
+    sfx('sync');
+  } catch (e) {
+    ocrWorker = null;
+    toast('❌ 引擎启动失败：' + ((e && e.message) || e), true);
     sfx('error');
   }
 }
@@ -3353,7 +3372,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v128 · 2026-11-30';
+const APP_VER = 'v129 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3446,6 +3465,7 @@ function renderSettings() {
     <div class="card">
       <div class="chart-title">拍照识别日志（最近 10 次）</div>
       ${ocrLogRows}
+      <button class="mini" id="btn-ocr-test" style="margin-top:8px">🧪 测试识别引擎</button>
     </div>
     <div class="card">
       <div class="chart-title">导出账单</div>
@@ -3612,6 +3632,8 @@ function renderSettings() {
   view.querySelectorAll('[data-sexpand]').forEach((b) => {
     b.onclick = () => { setExpand[b.dataset.sexpand] = !setExpand[b.dataset.sexpand]; sfx('tap'); renderSettings(); };
   });
+  const ocrTest = view.querySelector('#btn-ocr-test');
+  if (ocrTest) ocrTest.onclick = () => { sfx('tap'); testOcrEngine(); };
   view.querySelectorAll('[data-crest]').forEach((b) => {
     b.onclick = () => {
       const c = state.allCategories.find((x) => x.id === b.dataset.crest);
