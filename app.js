@@ -3060,7 +3060,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v104 · 2026-11-30';
+const APP_VER = 'v105 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {

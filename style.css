@@ -722,3 +722,5 @@ canvas { width: 100%; display: block; touch-action: none; }
 /* 账号栏居左 */
 .qt-line { flex: 0 1 auto; }
 .qt-edit { margin-left: 8px; }
+
+.acct-bar { justify-content: flex-start !important; text-align: left; }
