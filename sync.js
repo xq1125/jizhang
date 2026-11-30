@@ -141,7 +141,26 @@
     return { gistId, records, categories, ledgers, people, created: false };
   }
 
-  const JZ = { syncNow, mergeList, findGist, readLedger, GIST_FILE };
+  async function readLedgerById(gistId) {
+    // secret gist 知道 ID 即可匿名读取，用于好友实时共享时间轴
+    const res = await fetch('https://api.github.com/gists/' + gistId, { headers: { Accept: 'application/vnd.github+json' } });
+    if (res.status === 404) throw new Error('找不到对方的账本，检查 ID 是否复制完整');
+    if (!res.ok) throw new Error('读取失败 HTTP ' + res.status);
+    const g = await res.json();
+    const f = g.files && g.files[GIST_FILE];
+    if (!f) throw new Error('对方账本里没有记账文件');
+    let txt = f.content;
+    if (txt == null || f.truncated) {
+      const raw = await fetch(f.raw_url);
+      if (!raw.ok) throw new Error('读取原始数据失败');
+      txt = await raw.text();
+    }
+    const data = JSON.parse(txt);
+    if (!Array.isArray(data.records)) throw new Error('对方账本格式异常');
+    return data;
+  }
+
+  const JZ = { syncNow, mergeList, findGist, readLedger, readLedgerById, GIST_FILE };
   if (typeof module !== 'undefined' && module.exports) module.exports = JZ;
   else global.JZ = JZ;
 })(typeof window !== 'undefined' ? window : globalThis);

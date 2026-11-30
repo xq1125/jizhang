@@ -70,6 +70,9 @@ function loadSettings() {
   s.lastError = s.lastError || '';
   s.mirror = !!s.mirror;
   s.sound = s.sound === undefined ? true : !!s.sound;
+  s.friendGistId = s.friendGistId || '';
+  s.friendName = s.friendName || '好友';
+  s.friendAvatar = s.friendAvatar || '👫';
   return s;
 }
 function saveSettings() { localStorage.setItem(LS_SET, JSON.stringify(settings)); }
@@ -2477,6 +2480,120 @@ function renderStats() {
   });
 }
 
+/* ---------------- 好友实时共享时间轴 ---------------- */
+state.shareDay = todayStr();
+state.shareEdit = false;
+const shareCache = { id: '', at: 0, data: null, err: '' };
+
+function hhmm(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+async function loadShareData(force) {
+  const id = settings.friendGistId;
+  if (!id) return null;
+  if (!force && shareCache.id === id && Date.now() - shareCache.at < 60000) return shareCache;
+  try {
+    const data = await JZ.readLedgerById(id);
+    shareCache.id = id; shareCache.at = Date.now(); shareCache.data = data; shareCache.err = '';
+  } catch (e) {
+    shareCache.id = id; shareCache.at = Date.now(); shareCache.err = e.message;
+  }
+  return shareCache;
+}
+function renderShare() {
+  const view = $('#view');
+  if (!settings.friendGistId || state.shareEdit) {
+    view.innerHTML = `
+      <div class="card">
+        <div class="chart-title">👥 好友共享时间轴</div>
+        <div class="set-help">和好友互填对方的账本 ID 后，这里会实时显示两个人每一笔花钱的时间轴——谁买的、几点、多少钱、各自花了多少、合计多少，一目了然。</div>
+        <div class="frow"><span class="fk">好友ID</span><input id="fs-id" class="lt-search" placeholder="粘贴好友发来的账本ID" value="${esc(settings.friendGistId)}"></div>
+        <div class="frow"><span class="fk">好友名</span><input id="fs-name" class="lt-search" placeholder="好友昵称" value="${esc(settings.friendName)}"></div>
+        <div class="frow"><span class="fk">好友头像</span><input id="fs-avatar" class="lt-search" placeholder="一个表情，如 🐱" value="${esc(settings.friendAvatar)}"></div>
+        <button class="mini" id="fs-mine">📋 复制我的账本ID（发给好友）</button>
+        <button class="btn-primary" id="fs-save" style="margin-top:10px">保存并连接</button>
+      </div>`;
+    view.querySelector('#fs-mine').onclick = () => {
+      if (!settings.gistId) { toast('你还没建立云端账本：先设置好 Token 并立即同步', true); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(settings.gistId).then(() => toast('你的账本ID已复制，发给好友吧'), () => prompt('你的账本ID：', settings.gistId));
+      else prompt('你的账本ID：', settings.gistId);
+    };
+    view.querySelector('#fs-save').onclick = () => {
+      settings.friendGistId = view.querySelector('#fs-id').value.trim();
+      settings.friendName = view.querySelector('#fs-name').value.trim() || '好友';
+      settings.friendAvatar = view.querySelector('#fs-avatar').value.trim() || '👫';
+      saveSettings();
+      state.shareEdit = false;
+      if (settings.friendGistId) { sfx('sync'); renderShare(); loadShareData(true).then(() => renderShare()); }
+      else renderShare();
+    };
+    return;
+  }
+  const day = state.shareDay;
+  const mine = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.date === day);
+  let rows = mine.map((r) => ({ r, who: 'me' }));
+  let friendTotal = 0;
+  let statusHtml = '';
+  const cache = shareCache.id === settings.friendGistId ? shareCache : null;
+  if (cache && cache.data) {
+    const fname = {};
+    for (const L of cache.data.ledgers || []) fname[L.id || 'main'] = L.name;
+    const theirs = (cache.data.records || []).filter((r) => !r.deleted && !r.mirror && r.date === day);
+    rows = rows.concat(theirs.map((r) => ({ r, who: 'friend' })));
+    friendTotal = theirs.reduce((s, r) => s + (r.type === 'expense' ? r.amount : 0), 0);
+    statusHtml = `<span class="tl-sync">已连接 · ${hhmm(cache.at)} 更新</span>`;
+  } else if (cache && cache.err) {
+    statusHtml = `<span class="tl-err">连接失败：${esc(cache.err)}</span>`;
+  } else {
+    statusHtml = '<span class="tl-sync">连接中…</span>';
+    loadShareData(false).then(() => { if (state.tab === 'share') renderShare(); });
+  }
+  rows.sort((a, b) => (a.r.updatedAt || 0) - (b.r.updatedAt || 0));
+  const myTotal = mine.reduce((s, r) => s + (r.type === 'expense' ? r.amount : 0), 0);
+  const items = rows.map((x) => `
+    <div class="tl-row">
+      <span class="tl-ava ${x.who}">${x.who === 'me' ? '🙂' : esc(settings.friendAvatar)}</span>
+      <span class="tl-mid">
+        <span class="tl-line1">${esc(x.r.catIcon)} ${esc(x.r.catName)}${x.r.note ? ` <em>${esc(x.r.note)}</em>` : ''}</span>
+        <span class="tl-line2">${hhmm(x.r.updatedAt)} · ${x.who === 'me' ? '我' : esc(settings.friendName)}</span>
+      </span>
+      <span class="tl-amt ${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</span>
+    </div>`).join('') || '<div class="dp-empty">这一天两个人都还没记账</div>';
+  view.innerHTML = `
+    <div class="card">
+      <div class="tl-head">
+        <button class="mini" id="tl-prev">‹</button>
+        <span class="tl-day">${dayLabel(day)}</span>
+        <button class="mini" id="tl-next">›</button>
+        <button class="mini" id="tl-today">今天</button>
+        ${statusHtml}
+        <button class="mini" id="tl-refresh">⟳</button>
+      </div>
+    </div>
+    <div class="card list-card">${items}</div>
+    <div class="card tl-foot">
+      <div class="tl-sum"><span>我 今天</span><b>¥${fmt(myTotal)}</b></div>
+      <div class="tl-sum"><span>${esc(settings.friendName)} 今天</span><b>¥${fmt(friendTotal)}</b></div>
+      <div class="tl-sum total"><span>合计</span><b>¥${fmt(myTotal + friendTotal)}</b></div>
+    </div>
+    <div class="card">
+      <button class="mini" id="tl-edit">⚙️ 修改好友设置</button>
+    </div>`;
+  const shift = (d) => {
+    const dt = new Date(day + 'T00:00:00');
+    dt.setDate(dt.getDate() + d);
+    state.shareDay = `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+    renderShare();
+  };
+  view.querySelector('#tl-prev').onclick = () => shift(-1);
+  view.querySelector('#tl-next').onclick = () => shift(1);
+  view.querySelector('#tl-today').onclick = () => { state.shareDay = todayStr(); renderShare(); };
+  view.querySelector('#tl-refresh').onclick = () => { loadShareData(true).then(() => renderShare()); sfx('tap'); };
+  view.querySelector('#tl-edit').onclick = () => { state.shareEdit = true; renderShare(); };
+}
+
 /* ---------------- 导出账单 ---------------- */
 let exportState = null;
 function mLabel(m) { return m.replace('-', '年') + '月'; }
@@ -2615,7 +2732,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v80 · 2026-11-30';
+const APP_VER = 'v81 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -2826,6 +2943,7 @@ function render() {
   if (state.tab === 'add') renderAdd();
   else if (state.tab === 'list') renderList();
   else if (state.tab === 'stats') renderStats();
+  else if (state.tab === 'share') renderShare();
   else renderSettings();
 }
 
