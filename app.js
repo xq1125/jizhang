@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -3060,7 +3060,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v103 · 2026-11-30';
+const APP_VER = 'v104 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {

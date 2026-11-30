@@ -718,3 +718,7 @@ canvas { width: 100%; display: block; touch-action: none; }
 .qt-line b { font-size: 13.5px; flex: none; }
 .qt-line span { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qt-edit { margin-left: auto; padding: 3px 9px; font-size: 12px; }
+
+/* 账号栏居左 */
+.qt-line { flex: 0 1 auto; }
+.qt-edit { margin-left: 8px; }
