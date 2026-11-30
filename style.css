@@ -767,3 +767,14 @@ canvas { width: 100%; display: block; touch-action: none; }
 .pull-bar.show { opacity: 1; }
 .pull-bar .pull-ico { display: inline-block; font-size: 15px; color: var(--primary-dark); }
 .pull-bar.loading .pull-ico { animation: spinrot .8s linear infinite; }
+
+/* ---------- 结余卡记一笔悬浮按钮 ---------- */
+.fab-hero {
+  width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #8888d0, #6666a8); color: #fff;
+  font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 16px rgba(102, 102, 168, .45);
+  transition: transform .12s ease;
+}
+.fab-hero:active { transform: scale(0.9); }
+.fab-lbl { font-size: 11px; color: var(--primary-dark); margin-top: 4px; }

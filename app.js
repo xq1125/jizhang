@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -591,7 +591,12 @@ function renderHeader() {
   updateSyncChip();
   const hw = $('#hero-who');
   if (hw) {
-    if (statsView) {
+    if (state.tab === 'add' && hasCalendarView()) {
+      hw.innerHTML = `<button class="fab-hero" id="hero-add">＋</button><div class="fab-lbl">记一笔</div>`;
+      hw.hidden = false;
+      hw.onclick = null;
+      hw.querySelector('#hero-add').onclick = () => { sfx('tap'); buzz(12); openForm(null); };
+    } else if (statsView) {
       hw.innerHTML = `<div class="seg-toggle ${state.statsMode === 'year' ? 'right' : ''}" id="hp-seg">
         <span class="seg-knob"></span>
         <button class="seg-opt ${state.statsMode === 'month' ? 'on' : ''}" data-smode="month">月份</button>
@@ -3157,7 +3162,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v113 · 2026-11-30';
+const APP_VER = 'v114 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
