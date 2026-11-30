@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -1657,6 +1657,22 @@ function extractCands(text) {
     seen.add(key);
     cands.push({ amt, label });
   });
+  const dateRe = /(?:(20\d{2})[-/年])?(\d{1,2})[-/月](\d{1,2})日?(?:\s*\d{1,2}:\d{2})?/;
+  cands.forEach((c) => {
+    const li = lines.findIndex((l) => l.indexOf(c.amt) >= 0);
+    const start = li >= 0 ? li : 0;
+    const end = Math.min(lines.length, start + 4);
+    for (let i = start; i < end; i++) {
+      const dm = lines[i].match(dateRe);
+      if (dm) {
+        let y = dm[1] ? Number(dm[1]) : new Date().getFullYear();
+        let ds = `${y}-${pad2(Number(dm[2]))}-${pad2(Number(dm[3]))}`;
+        if (ds > todayStr()) { y -= 1; ds = `${y}-${pad2(Number(dm[2]))}-${pad2(Number(dm[3]))}`; }
+        c.date = ds;
+        break;
+      }
+    }
+  });
   return cands;
 }
 function countAmounts(text) {
@@ -1678,25 +1694,35 @@ function showRecognizeResult(text) {
     });
     return;
   }
-  const pickCandidate = () => {
-    const opts = cands.map((c) => ({ id: c.amt, label: `¥${c.amt}${c.label ? '　' + c.label : ''}` }));
-    opts.push({ id: '__manual', label: '✏️ 手动填写' });
-    openSheet(`识别到 ${cands.length} 个金额，点一条去记账`, opts, '', (id) => {
-      if (id === '__manual') { openForm(null); return; }
-      const c = cands.find((x) => x.amt === id);
-      if (!c) return;
-      askConfirm(`📷 识别结果\n\n¥${c.amt}${c.label ? '\n词条：' + c.label : '\n（未识别到商品名）'}\n\n确认用它记账？`).then((ok) => {
-        if (!ok) { pickCandidate(); return; }
-        openForm(null);
-        state.form.amount = c.amt;
-        if (c.label) state.form.note = c.label;
-        render();
-        sfx('tap');
-        buzz(12);
-      });
+  state.ocrBatch = { cands, done: [], current: null };
+  openOcrPick();
+}
+function openOcrPick() {
+  const b = state.ocrBatch;
+  if (!b) return;
+  const rest = b.cands.filter((c) => b.done.indexOf(c) < 0);
+  if (!rest.length) { state.ocrBatch = null; return; }
+  const opts = rest.map((c) => ({
+    id: c.amt + '|' + (c.date || ''),
+    label: `¥${c.amt}${c.date ? '　' + c.date.slice(5) : ''}${c.label ? '　' + c.label.slice(0, 12) : ''}`,
+  }));
+  opts.push({ id: '__skip', label: '✅ 剩下的不记了' });
+  openSheet(`识别到 ${rest.length} 笔，逐条记账`, opts, '', (id) => {
+    if (id === '__skip') { state.ocrBatch = null; return; }
+    const c = rest.find((x) => x.amt + '|' + (x.date || '') === id);
+    if (!c) return;
+    askConfirm(`📷 识别结果\n\n¥${c.amt}${c.date ? '\n日期：' + c.date : ''}${c.label ? '\n词条：' + c.label : ''}\n\n确认用它记账？`).then((ok) => {
+      if (!ok) { openOcrPick(); return; }
+      openForm(null);
+      state.form.amount = c.amt;
+      if (c.label) state.form.note = c.label;
+      if (c.date) state.form.date = c.date;
+      state.ocrBatch.current = c;
+      render();
+      sfx('tap');
+      buzz(12);
     });
-  };
-  pickCandidate();
+  });
 }
 
 /* ---------------- 记一笔 ---------------- */
@@ -2229,6 +2255,14 @@ function saveRecord() {
   reload();
   scheduleSync();
   toastUndo(wasEdit ? '已更新' : '已记一笔 ✓', '撤销', undo);
+  if (!wasEdit && state.ocrBatch && state.ocrBatch.current) {
+    const b = state.ocrBatch;
+    b.done.push(b.current);
+    b.current = null;
+    const rest = b.cands.filter((c) => b.done.indexOf(c) < 0);
+    if (rest.length) setTimeout(() => openOcrPick(), 700);
+    else { state.ocrBatch = null; setTimeout(() => toast('这批识别的账全部记完 ✓'), 700); }
+  }
 }
 
 async function deleteRecord() {
@@ -3395,7 +3429,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v133 · 2026-11-30';
+const APP_VER = 'v134 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
