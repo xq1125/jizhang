@@ -1502,14 +1502,26 @@ function ocrLog(m) {
 }
 async function getOcrWorker() {
   if (ocrWorker) return ocrWorker;
+  toast('① 加载识别脚本…');
   await loadScriptOnce('vendor/tesseract.min.js');
-  ocrWorker = await Tesseract.createWorker(['chi_sim', 'eng'], 1, {
+  if (typeof Tesseract === 'undefined' || !Tesseract.createWorker) {
+    throw new Error('脚本加载了但没生效（内核太旧）');
+  }
+  toast('② 启动 worker…');
+  const p = Tesseract.createWorker(['chi_sim', 'eng'], 1, {
     workerPath: 'vendor/tesseract.min.js',
     corePath: 'vendor/',
     langPath: 'vendor/lang',
     logger: ocrLog,
   });
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('启动超时60s')), 60000));
+  ocrWorker = await Promise.race([p, timeout]);
+  toast('③ 引擎就绪');
   return ocrWorker;
+}
+function webviewVer() {
+  const m = navigator.userAgent.match(/Chrome\/(\d+)/);
+  return m ? m[1] : '?';
 }
 function ocrRecord(entry) {
   try {
@@ -1568,14 +1580,15 @@ async function recognizeImage(file) {
 }
 async function testOcrEngine() {
   ocrLastPct = -1;
-  toast('🧪 正在启动识别引擎…');
+  toast(`🧪 启动引擎（内核 Chrome ${webviewVer()}）…`);
   try {
     await getOcrWorker();
     toast('✅ 引擎就绪，可以拍照识别了');
     sfx('sync');
   } catch (e) {
     ocrWorker = null;
-    toast('❌ 引擎启动失败：' + ((e && e.message) || e), true);
+    ocrRecord({ chars: 0, cands: 0, err: `测试失败：${(e && e.message) || e}｜内核${webviewVer()}` });
+    toast(`❌ 引擎失败：${(e && e.message) || e}｜内核 Chrome ${webviewVer()}`, true);
     sfx('error');
   }
 }
@@ -3372,7 +3385,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v129 · 2026-11-30';
+const APP_VER = 'v130 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
