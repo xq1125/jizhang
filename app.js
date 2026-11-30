@@ -3429,7 +3429,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v134 · 2026-11-30';
+const APP_VER = 'v135 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3488,11 +3488,13 @@ function renderSettings() {
   }).join('') || '<div class="dp-empty">回收站是空的</div>';
   let ocrLogArr = [];
   try { ocrLogArr = JSON.parse(localStorage.getItem('jz-ocr-log') || '[]'); } catch (e) { /* ignore */ }
-  const ocrLogRows = ocrLogArr.slice(0, 10).map((e) => {
+  const ocrLogShown = setExpand.ocr ? ocrLogArr.slice(0, 10) : ocrLogArr.slice(0, 3);
+  const ocrLogRows = ocrLogShown.map((e) => {
     const tm = new Date(e.t).toLocaleString('zh-CN', { hour12: false });
     const detail = e.err ? `失败：${e.err}` : (e.chars ? `文字 ${e.chars} 字 · 金额 ${e.cands} 个` : '没识别出文字');
     return `<div class="mrow"><span class="mico">📷</span><span class="mname">${tm}<em>${esc(detail)}</em></span></div>`;
   }).join('') || '<div class="dp-empty">还没有识别记录</div>';
+  const ocrLogMore = ocrLogArr.length > 3 ? `<button class="legend-more" data-sexpand="ocr">${setExpand.ocr ? '收起 ∧' : '展开其余 ' + (ocrLogArr.length - 3) + ' 条 ∨'}</button>` : '';
   initExportState();
   view.innerHTML = `
     <div class="card card-compact">
@@ -3521,7 +3523,7 @@ function renderSettings() {
     </div>
     <div class="card">
       <div class="chart-title">拍照识别日志（最近 10 次）</div>
-      ${ocrLogRows}
+      ${ocrLogRows}${ocrLogMore}
       <button class="mini" id="btn-ocr-test" style="margin-top:8px">🧪 测试识别引擎</button>
     </div>
     <div class="card">
