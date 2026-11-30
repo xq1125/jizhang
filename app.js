@@ -73,6 +73,7 @@ function loadSettings() {
   s.lastError = s.lastError || '';
   s.mirror = !!s.mirror;
   s.sound = s.sound === undefined ? true : !!s.sound;
+  s.vibrate = s.vibrate === undefined ? true : !!s.vibrate;
   s.friendGistId = s.friendGistId || '';
   s.friendName = s.friendName || '好友';
   s.friendAvatar = s.friendAvatar || '👫';
@@ -322,7 +323,7 @@ function sfx(name) {
   } catch (e) { /* ignore */ }
 }
 function buzz(pattern) {
-  if (!settings || !settings.sound) return;
+  if (!settings || !settings.vibrate) return;
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* ignore */ }
 }
 
@@ -3092,7 +3093,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v107 · 2026-11-30';
+const APP_VER = 'v108 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3153,9 +3154,10 @@ function renderSettings() {
   view.innerHTML = `
     <div class="card">
       <div class="chart-title">交互体验</div>
-      <div class="frow"><span class="fk" style="width:auto;flex:1">音效与震动</span>
+      <div class="frow"><span class="fk" style="width:auto;flex:1">音效</span>
         <button class="mini" id="sound-toggle">${settings.sound ? '已开启' : '已关闭'}</button></div>
-      <div class="set-help">记账"咔哒-叮"金币声、撤销倒播音、删除低响、同步琶音、按键轻音；每个操作都配了震动节奏。关闭后全部静音。</div>
+      <div class="frow"><span class="fk" style="width:auto;flex:1">震动</span>
+        <button class="mini" id="vibrate-toggle">${settings.vibrate ? '已开启' : '已关闭'}</button></div>
     </div>
     <div class="card">
       <div class="chart-title">账本管理</div>
@@ -3277,7 +3279,14 @@ function renderSettings() {
   if (snd) snd.onclick = () => {
     settings.sound = !settings.sound;
     saveSettings();
-    if (settings.sound) { sfx('save'); buzz(35); }
+    if (settings.sound) sfx('save');
+    render();
+  };
+  const vib = view.querySelector('#vibrate-toggle');
+  if (vib) vib.onclick = () => {
+    settings.vibrate = !settings.vibrate;
+    saveSettings();
+    if (settings.vibrate) buzz([30, 40, 30]);
     render();
   };
   view.querySelector('#btn-reload').onclick = () => {
