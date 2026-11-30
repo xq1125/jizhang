@@ -486,15 +486,23 @@ function renderHeader() {
   const hw = $('#hero-who');
   if (hw) {
     if (statsView) {
-      const lab = state.statsMode === 'year' ? `${state.month.slice(0, 4)}年` : `${Number(state.month.slice(5, 7))}月`;
-      hw.innerHTML = `<button class="pchip mode-toggle" id="hp-toggle">${lab} ⇄</button>`;
+      hw.innerHTML = `<div class="seg-toggle ${state.statsMode === 'year' ? 'right' : ''}" id="hp-seg">
+        <span class="seg-knob"></span>
+        <button class="seg-opt" data-smode="month">月份</button>
+        <button class="seg-opt" data-smode="year">年份</button>
+      </div>`;
       hw.hidden = false;
-      hw.querySelector('#hp-toggle').onclick = () => {
-        state.statsMode = state.statsMode === 'month' ? 'year' : 'month';
-        sfx('tap');
-        buzz(8);
-        render();
-      };
+      hw.querySelectorAll('[data-smode]').forEach((b) => {
+        b.onclick = () => {
+          if (state.statsMode === b.dataset.smode) return;
+          state.statsMode = b.dataset.smode;
+          sfx('tap');
+          buzz(8);
+          const seg = hw.querySelector('#hp-seg');
+          seg.classList.toggle('right', state.statsMode === 'year');
+          setTimeout(() => render(), 240);
+        };
+      });
     } else {
       const curL = state.allLedgers.find((L) => L.id === state.ledgerId && !L.deleted);
       const isSub = curL && curL.id !== 'main';
@@ -2859,7 +2867,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v84 · 2026-11-30';
+const APP_VER = 'v85 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {

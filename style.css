@@ -616,3 +616,24 @@ canvas { width: 100%; display: block; touch-action: none; }
 .sum-grid b { font-size: 14px; }
 
 .mode-toggle { font-size: 13px; padding: 7px 14px; }
+
+/* ---------- 月/年分段切换 ---------- */
+.seg-toggle {
+  position: relative; display: inline-flex; border: 1.5px solid var(--ink);
+  border-radius: 999px; background: var(--card); overflow: hidden;
+  user-select: none; transition: transform .15s ease;
+}
+.seg-toggle:active { transform: scale(0.95); }
+.seg-opt {
+  position: relative; z-index: 1; flex: none; width: 54px; text-align: center;
+  border: none; background: transparent; font-size: 13px; padding: 7px 0;
+  cursor: pointer; color: var(--ink); transition: color .25s ease;
+}
+.seg-knob {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 54px;
+  background: var(--ink); border-radius: 999px;
+  transition: transform .28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.seg-toggle.right .seg-knob { transform: translateX(54px); }
+.seg-toggle:not(.right) .seg-opt[data-smode="month"] { color: #fff; }
+.seg-toggle.right .seg-opt[data-smode="year"] { color: #fff; }
