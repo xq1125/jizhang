@@ -3060,7 +3060,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v102 · 2026-11-30';
+const APP_VER = 'v103 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3334,15 +3334,9 @@ function renderAcctBar() {
   const bar = $('#acct-bar');
   if (!bar) return;
   const my = state.profile || {};
-  let right = '';
-  if (state.tab === 'share' && settings.friendGistId) {
-    const fp = (shareCache.id === settings.friendGistId && shareCache.data && shareCache.data.profile) || {};
-    const fr = { name: fp.name || settings.friendName, avatar: fp.avatar || settings.friendAvatar, sign: fp.sign || '' };
-    right = `<div class="qt-friend"><div class="qt-info"><div class="qt-name">${esc(fr.name)}</div><div class="qt-sign">${esc(fr.sign)}</div></div><span class="qt-ava">${avaHtml(fr.avatar)}</span></div>`;
-  }
-  bar.innerHTML = `<span class="qt-ava" id="qt-me">${avaHtml(my.avatar)}</span>
-    <div class="qt-info"><div class="qt-name">${esc(my.name || '我')}</div><div class="qt-sign">${esc(my.sign || '点这里写签名')}</div></div>
-    <button class="mini" id="qt-edit">✏️</button>${right}`;
+  bar.innerHTML = `<span class="qt-ava sm" id="qt-me">${avaHtml(my.avatar)}</span>
+    <div class="qt-line"><b>${esc(my.name || '我')}</b><span>${esc(my.sign || '点这里写签名')}</span></div>
+    <button class="mini qt-edit" id="qt-edit">✏️</button>`;
   const go = () => editMyProfile();
   bar.querySelector('#qt-me').onclick = go;
   bar.querySelector('#qt-edit').onclick = go;

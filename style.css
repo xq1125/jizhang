@@ -710,3 +710,11 @@ canvas { width: 100%; display: block; touch-action: none; }
 .acct-bar #qt-edit { margin-left: auto; }
 .acct-bar .qt-friend { margin-left: 12px; }
 .acct-bar .qt-friend .qt-info { text-align: right; }
+
+/* 账号栏紧凑版 */
+.acct-bar { padding: 8px 18px 2px; gap: 8px; }
+.qt-ava.sm { width: 26px; height: 26px; font-size: 15px; }
+.qt-line { min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; flex: 1; }
+.qt-line b { font-size: 13.5px; flex: none; }
+.qt-line span { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qt-edit { margin-left: auto; padding: 3px 9px; font-size: 12px; }
