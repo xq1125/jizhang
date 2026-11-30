@@ -3164,7 +3164,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v114 · 2026-11-30';
+const APP_VER = 'v115 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
