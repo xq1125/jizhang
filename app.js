@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -366,7 +366,7 @@ function setupHaptics() {
     if (!settings || !settings.vibrate) return;
     const t = e.target;
     if (t && t.closest && t.closest('button, a, .lchip, .cat, .rrow, .cal-cell, .sheet-item, .tab, .legend-item, .mp-item, .pchip, .seg-opt, .who-btn, input[type=range]')) {
-      try { if (navigator.vibrate) navigator.vibrate(5); } catch (err) { /* ignore */ }
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) { /* ignore */ }
     }
   }, { passive: true });
 }
@@ -1378,7 +1378,7 @@ function openSheet(title, options, curId, cb) {
   mask.onclick = (e) => { if (e.target === mask) close(); };
   sheet.querySelector('.sheet-cancel').onclick = close;
   sheet.querySelectorAll('.sheet-item').forEach((el) => {
-    el.onclick = () => { sfx('tap'); close(); cb(el.dataset.sid); };
+    el.onclick = () => { sfx('tap'); buzz(12); close(); cb(el.dataset.sid); };
   });
 }
 
@@ -2002,7 +2002,7 @@ function renderForm(view) {
     b.onclick = () => { f.type = b.dataset.type; f.categoryId = null; render(); };
   });
   view.querySelectorAll('.cat[data-cat]').forEach((el) => {
-    el.onclick = () => { f.categoryId = el.dataset.cat; sfx('tap'); buzz(10); render(); };
+    el.onclick = () => { f.categoryId = el.dataset.cat; sfx('tap'); buzz(18); render(); };
   });
   const more = view.querySelector('#cat-more');
   if (more) more.onclick = () => { catsExpanded = !catsExpanded; render(); };
@@ -3430,7 +3430,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v136 · 2026-11-30';
+const APP_VER = 'v137 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
