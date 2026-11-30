@@ -2905,7 +2905,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v94 · 2026-11-30';
+const APP_VER = 'v95 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3151,11 +3151,13 @@ function renderSettings() {
 
 /* ---------------- 渲染入口 ---------------- */
 function render() {
-  const shareTab = state.tab === 'share';
+  const bareTab = state.tab === 'share' || state.tab === 'set';
+  const tb = document.querySelector('.topbar');
+  if (tb) tb.style.display = bareTab ? 'none' : '';
   const lr = $('#ledger-row');
-  if (lr) lr.style.display = shareTab ? 'none' : '';
+  if (lr) lr.style.display = bareTab ? 'none' : '';
   const heroEl = document.querySelector('.hero');
-  if (heroEl) heroEl.style.display = shareTab ? 'none' : '';
+  if (heroEl) heroEl.style.display = bareTab ? 'none' : '';
   renderHeader();
   renderLedgers();
   document.querySelectorAll('.tab').forEach((t) => {
