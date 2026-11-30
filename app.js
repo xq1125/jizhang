@@ -1674,15 +1674,29 @@ function renderAdd() {
     };
     const r0 = dayRecs.find((x) => x.id === el.dataset.id);
     if (r0 && !r0.mirror) {
-      attachLongPress(el, () => {
-        state.dayFilter = state.selDate;
-        state.multiSel = true;
-        state.selected.clear();
-        state.selected.add(el.dataset.id);
-        state.tab = 'list';
-        render();
-      });
+      attachLongPress(el, () => deleteRecordInline(el.dataset.id));
     }
+  });
+}
+async function deleteRecordInline(id) {
+  const rec = state.allRecords.find((r) => r.id === id && !r.deleted);
+  if (!rec) return;
+  sfx('error');
+  buzz([30, 50, 30]);
+  const label = `¥${fmt(rec.amount)}（${rec.catName}${rec.note ? ' · ' + rec.note : ''}）`;
+  if (!(await askConfirm(`删除这笔 ${label}？`))) return;
+  if (!(await askConfirm(`再确认一次：删除 ${label} ？\n3 秒内可撤销。`))) return;
+  rec.deleted = true;
+  rec.updatedAt = Date.now();
+  persist();
+  rebuildMirrors();
+  reload();
+  scheduleSync();
+  sfx('delete');
+  buzz([25, 40, 25]);
+  toastUndo('已删除', '撤销', () => {
+    const r = state.allRecords.find((x) => x.id === id);
+    if (r) { r.deleted = false; r.updatedAt = Date.now(); }
   });
 }
 
@@ -3203,7 +3217,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v118 · 2026-11-30';
+const APP_VER = 'v119 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
