@@ -1490,24 +1490,39 @@ function photoCapture() {
   inp.click();
   inp.oncancelled = () => setTimeout(() => inp.remove(), 500);
 }
+let ocrWorker = null;
+let ocrLastPct = -1;
+function ocrLog(m) {
+  if (!m || !m.status) return;
+  const pct = Math.round((m.progress || 0) * 100);
+  if (pct === ocrLastPct) return;
+  if (m.status.indexOf('loading language') === 0) { ocrLastPct = pct; toast(`📷 引擎下载 ${pct}%（仅首次，之后秒开）`); }
+  else if (m.status === 'initializing tesseract') { ocrLastPct = pct; toast('📷 引擎初始化…'); }
+  else if (m.status === 'recognizing text') { ocrLastPct = pct; toast(`📷 识别中 ${pct}%`); }
+}
+async function getOcrWorker() {
+  if (ocrWorker) return ocrWorker;
+  await loadScriptOnce('vendor/tesseract.min.js');
+  ocrWorker = await Tesseract.createWorker(['chi_sim', 'eng'], 1, {
+    workerPath: 'vendor/tesseract.min.js',
+    corePath: 'vendor/',
+    langPath: 'vendor/lang',
+    logger: ocrLog,
+  });
+  return ocrWorker;
+}
 async function recognizeImage(file) {
-  toast('📷 正在加载识别引擎（首次稍慢，之后走缓存）…');
-  let worker = null;
+  ocrLastPct = -1;
+  toast('📷 准备识别引擎…');
   try {
-    await loadScriptOnce('vendor/tesseract.min.js');
-    worker = await Tesseract.createWorker(['chi_sim', 'eng'], 1, {
-      workerPath: 'vendor/tesseract.min.js',
-      corePath: 'vendor/',
-      langPath: 'vendor/lang',
-    });
+    const worker = await getOcrWorker();
     toast('📷 识别中…');
     const { data } = await worker.recognize(file);
     showRecognizeResult((data && data.text) || '');
   } catch (e) {
-    toast('识别组件加载失败（需联网），可把截图发给我代录', true);
+    ocrWorker = null;
+    toast('识别失败：' + (e && e.message ? e.message : '请重试，或把截图发我代录'), true);
     sfx('error');
-  } finally {
-    if (worker) { try { await worker.terminate(); } catch (e) { /* ignore */ } }
   }
 }
 function showRecognizeResult(text) {
@@ -3260,7 +3275,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v125 · 2026-11-30';
+const APP_VER = 'v126 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
