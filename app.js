@@ -1573,6 +1573,7 @@ function renderAdd() {
 
 function openForm(rec) {
   state.showForm = true;
+  catsExpanded = false;
   if (rec) {
     state.form = {
       type: rec.type, categoryId: rec.catId, amount: String(rec.amount / 100),
@@ -2891,7 +2892,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v86 · 2026-11-30';
+const APP_VER = 'v87 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
