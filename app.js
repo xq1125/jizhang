@@ -1733,11 +1733,12 @@ function calcExpr(s) {
   return null;
 }
 
-/* 常用备注：从历史记录按出现频次取前 8（短备注才进候选） */
-function topNotes() {
+/* 常用备注：按所选分类分开统计该分类下的高频词条；未选分类时看全局 */
+function topNotes(catId) {
   const cnt = new Map();
   for (const r of state.allRecords) {
     if (r.deleted || !r.note) continue;
+    if (catId && r.catId !== catId) continue;
     const n = String(r.note).trim();
     if (!n || n.length > 12) continue;
     cnt.set(n, (cnt.get(n) || 0) + 1);
@@ -1767,7 +1768,7 @@ function renderForm(view) {
   if (f.categoryId && cats.findIndex((c) => c.id === f.categoryId) >= EXPAND_LIMIT) catsExpanded = true;
   const collapsible = cats.length > EXPAND_LIMIT;
   const shown = (collapsible && !catsExpanded) ? cats.slice(0, EXPAND_LIMIT) : cats;
-  const noteChips = topNotes();
+  const noteChips = topNotes(f.categoryId || '');
   const editing = f.editingId != null;
   view.innerHTML = `
     <div class="card">
@@ -3220,7 +3221,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v121 · 2026-11-30';
+const APP_VER = 'v122 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
