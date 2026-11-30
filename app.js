@@ -1738,7 +1738,15 @@ function topNotes() {
 
 function renderForm(view) {
   const f = state.form;
-  const cats = state.categories.filter((c) => c.type === f.type && c.id !== SYS_HUIZONG.id);
+  const catFreq = {};
+  for (const r of state.allRecords) {
+    if (r.deleted) continue;
+    catFreq[r.catId] = (catFreq[r.catId] || 0) + 1;
+  }
+  const cats = state.categories
+    .filter((c) => c.type === f.type && c.id !== SYS_HUIZONG.id)
+    .slice()
+    .sort((a, b) => (catFreq[b.id] || 0) - (catFreq[a.id] || 0));
   if (f.categoryId && cats.findIndex((c) => c.id === f.categoryId) >= EXPAND_LIMIT) catsExpanded = true;
   const collapsible = cats.length > EXPAND_LIMIT;
   const shown = (collapsible && !catsExpanded) ? cats.slice(0, EXPAND_LIMIT) : cats;
@@ -3195,7 +3203,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v117 · 2026-11-30';
+const APP_VER = 'v118 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
