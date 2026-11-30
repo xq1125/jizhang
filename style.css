@@ -676,3 +676,6 @@ canvas { width: 100%; display: block; touch-action: none; }
   box-shadow: 0 1px 3px rgba(0,0,0,.08);
 }
 .tl2-reacts i { font-style: normal; font-size: 9.5px; color: var(--faint); margin-left: 3px; }
+
+.tl2-reacts span.mine { cursor: pointer; border: 1px dashed transparent; }
+.tl2-reacts span.mine:active { border-color: var(--expense); }

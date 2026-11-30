@@ -2715,7 +2715,7 @@ function renderShare() {
   const cmts = {};
   for (const c of state.allComments) {
     if (c.deleted || !c.recId) continue;
-    (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: '我' });
+    (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: '我', cid: c.id });
   }
   if (cache && cache.data && Array.isArray(cache.data.comments)) {
     for (const c of cache.data.comments) {
@@ -2726,7 +2726,7 @@ function renderShare() {
   const myTotal = mine.reduce((s, r) => s + (r.type === 'expense' ? r.amount : 0), 0);
   const items = rows.map((x) => {
     const rc = cmts[x.r.id] || [];
-    const reactHtml = rc.length ? `<div class="tl2-reacts">${rc.map((m) => `<span>${esc(m.val)}<i>${esc(m.who)}</i></span>`).join('')}</div>` : '';
+    const reactHtml = rc.length ? `<div class="tl2-reacts">${rc.map((m) => `<span${m.cid ? ` class="mine" data-cdel="${esc(m.cid)}" title="长按撤掉"` : ''}>${esc(m.val)}<i>${esc(m.who)}</i></span>`).join('')}</div>` : '';
     const card = `<div class="tl2-card">
       <div class="tl2-l1">${esc(x.r.catIcon)} ${esc(x.r.catName)}${x.r.note ? ` <em>${esc(x.r.note)}</em>` : ''}</div>
       <div class="tl2-l2"><b class="${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</b> · ${x.who === 'me' ? '我' : esc(settings.friendName)}</div>
@@ -2788,8 +2788,7 @@ function renderShare() {
   view.querySelectorAll('.tl2-card').forEach((el, i) => {
     if (!rows[i]) return;
     const rid = rows[i].r.id;
-    attachLongPress(el, () => {
-      openSheet('给这笔账贴一个', [
+    attachLongPress(el, () => {      openSheet('给这笔账贴一个', [
         { id: '😂', label: '😂 笑死' },
         { id: '👍', label: '👍 牛啊' },
         { id: '❤️', label: '❤️ 喜欢' },
@@ -2807,6 +2806,24 @@ function renderShare() {
         }
         addShareComment(rid, val);
       });
+    });
+  });
+  view.querySelectorAll('[data-cdel]').forEach((b) => {
+    ['pointerdown', 'touchstart', 'mousedown', 'pointerup', 'touchend', 'mouseup', 'click', 'dblclick'].forEach((ev) => {
+      b.addEventListener(ev, (e) => e.stopPropagation());
+    });
+    attachLongPress(b, () => {
+      const c = state.allComments.find((x) => x.id === b.dataset.cdel && !x.deleted);
+      if (!c) return;
+      if (!confirm(`撤掉你贴的「${c.val}」？`)) return;
+      c.deleted = true;
+      c.updatedAt = Date.now();
+      persist();
+      scheduleSync();
+      sfx('delete');
+      buzz(20);
+      toast('已撤掉');
+      renderShare();
     });
   });
 }
