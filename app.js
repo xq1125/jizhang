@@ -1624,7 +1624,6 @@ function renderAdd() {
         <div class="dp-sum">支出 ¥${fmt(exp)}${inc > 0 ? ` · 收入 ¥${fmt(inc)}` : ''}</div>
         <button class="mini" id="dp-month">全月明细 ›</button>
       </div>
-      <button class="btn-primary" id="btn-day-add" style="margin:2px 0 12px">✏️ 记一笔</button>
       ${rows || '<div class="dp-empty">这天还没有记录</div>'}
     </div>`;
   bindXref(view);
@@ -1657,7 +1656,6 @@ function renderAdd() {
       }
     }, { passive: true });
   }
-  view.querySelector('#btn-day-add').onclick = () => openForm(null);
   view.querySelector('#btn-photo').onclick = photoCapture;
   view.querySelector('#dp-month').onclick = () => { sfx('tap'); state.tab = 'list'; render(); };
   view.querySelectorAll('.rrow').forEach((el) => {
@@ -3217,7 +3215,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v119 · 2026-11-30';
+const APP_VER = 'v120 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {

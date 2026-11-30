@@ -790,3 +790,7 @@ canvas { width: 100%; display: block; touch-action: none; }
   font-size: 12.5px; padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: all .15s ease;
 }
 .nchip:active { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-pale); transform: scale(0.94); }
+
+/* 悬浮记一笔：平面风 */
+.fab-hero { background: var(--primary); box-shadow: none; }
+.fab-hero:active { transform: scale(0.9); opacity: .85; }
