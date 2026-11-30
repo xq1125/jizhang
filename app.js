@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -1737,9 +1737,9 @@ function renderForm(view) {
       <div class="frow"><span class="fk">游戏</span><button class="exp-btn" id="f-game">${esc(f.game || '选哪个游戏')} ▾</button></div>` : ''}
       <div class="amount-row">
         <span class="yen">¥</span>
-        <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00 或 50/2" value="${esc(f.amount)}" autofocus>
+        <input id="amount" inputmode="decimal" autocomplete="off" placeholder="金额或算式" value="${esc(f.amount)}" autofocus>
       </div>
-      <div class="amt-hint" id="amt-hint"></div>
+      <div class="amt-hint" id="amt-hint">支持 + − × ÷ 直接写算式，例：50/2 · 18.8*3 · 100-20</div>
       <div class="cat-grid">
         ${shown.map((c) => `
           <button class="cat ${c.id === f.categoryId ? 'sel' : ''}" data-cat="${esc(c.id)}">
@@ -1778,25 +1778,27 @@ function renderForm(view) {
   const more = view.querySelector('#cat-more');
   if (more) more.onclick = () => { catsExpanded = !catsExpanded; render(); };
   view.querySelector('[data-addcat]').onclick = () => openCatSheet(state.form.type);
+  const AMT_HINT_DEFAULT = '支持 + − × ÷ 直接写算式，例：50/2 · 18.8*3 · 100-20';
   const amtEl = view.querySelector('#amount');
+  const setHint = (txt, calc) => {
+    const hint = view.querySelector('#amt-hint');
+    if (!hint) return;
+    hint.textContent = txt;
+    hint.classList.toggle('calc', !!calc);
+  };
   amtEl.oninput = (e) => {
     f.amount = e.target.value;
     sfx('key');
-    buzz(6);
-    const hint = view.querySelector('#amt-hint');
-    if (hint) {
-      const v = calcExpr(e.target.value);
-      hint.textContent = v != null ? `＝ ¥${v.toFixed(2)}（失焦自动应用）` : '';
-    }
+    const v = calcExpr(e.target.value);
+    setHint(v != null ? `＝ ¥${v.toFixed(2)}（失焦自动应用）` : AMT_HINT_DEFAULT, v != null);
   };
   amtEl.onblur = (e) => {
     const v = calcExpr(e.target.value);
     if (v != null) {
       e.target.value = String(v);
       f.amount = e.target.value;
-      const hint = view.querySelector('#amt-hint');
-      if (hint) hint.textContent = '';
     }
+    setHint(AMT_HINT_DEFAULT, false);
   };
   view.querySelector('#f-date').onchange = (e) => { f.date = e.target.value; };
   view.querySelector('#f-note').oninput = (e) => { f.note = e.target.value; };
