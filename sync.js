@@ -107,16 +107,18 @@
       categories: local.categories || [],
       ledgers: local.ledgers || [],
       people: local.people || [],
+      comments: local.comments || [],
     };
     if (!gistId) {
       gistId = await createLedger(payload, settings.token);
-      return { gistId, records: payload.records, categories: payload.categories, ledgers: payload.ledgers, people: payload.people, created: true };
+      return { gistId, records: payload.records, categories: payload.categories, ledgers: payload.ledgers, people: payload.people, comments: payload.comments, created: true };
     }
     const remote = await readLedger(gistId, settings.token);
     const records = mergeList(local.records, remote.records);
     const categories = mergeList(local.categories, remote.categories);
     const ledgers = mergeList(local.ledgers, remote.ledgers);
     const people = mergeList(local.people, remote.people);
+    const comments = mergeList(local.comments, remote.comments);
     /* 系统示例分类（seed-*）：任何一端删除即永久删除，防止新设备播种后复活 */
     const seedDel = {};
     for (const c of (local.categories || [])) {
@@ -137,8 +139,9 @@
     payload.categories = categories;
     payload.ledgers = ledgers;
     payload.people = people;
+    payload.comments = comments;
     await writeLedger(gistId, payload, settings.token);
-    return { gistId, records, categories, ledgers, people, created: false };
+    return { gistId, records, categories, ledgers, people, comments, created: false };
   }
 
   async function readLedgerById(gistId) {

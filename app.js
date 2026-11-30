@@ -44,14 +44,15 @@ function loadData() {
       categories: Array.isArray(d.categories) ? d.categories : [],
       ledgers: Array.isArray(d.ledgers) ? d.ledgers : [],
       people: Array.isArray(d.people) ? d.people : [],
+      comments: Array.isArray(d.comments) ? d.comments : [],
     };
-  } catch (e) { return { records: [], categories: [], ledgers: [], people: [] }; }
+  } catch (e) { return { records: [], categories: [], ledgers: [], people: [], comments: [] }; }
 }
 function persist() {
   try {
     localStorage.setItem(LS_DATA, JSON.stringify({
       records: state.allRecords, categories: state.allCategories,
-      ledgers: state.allLedgers, people: state.allPeople,
+      ledgers: state.allLedgers, people: state.allPeople, comments: state.allComments,
     }));
     return true;
   } catch (e) {
@@ -108,6 +109,7 @@ const state = {
   allCategories: [],
   allLedgers: [],
   allPeople: [],
+  allComments: [],
   records: [],
   categories: [],
   ledgers: [],
@@ -121,6 +123,7 @@ function reload() {
   state.allCategories = d.categories;
   state.allLedgers = d.ledgers;
   state.allPeople = d.people;
+  state.allComments = d.comments;
   state.ledgers = state.allLedgers.filter((L) => !L.deleted);
   if (state.ledgerId !== VIRTUAL_GAMES && state.ledgerId !== VIRTUAL_TRAVELS && state.ledgerId !== VIRTUAL_OFFLINE
     && state.ledgerId !== VIRTUAL_OTHERS
@@ -246,6 +249,7 @@ async function doSync(kind) {
     state.allCategories = res.categories;
     state.allLedgers = res.ledgers || [];
     state.allPeople = res.people || [];
+    state.allComments = res.comments || [];
     persist();
     reload();
     if (kind === 'manual') { toast(res.created ? '已创建云端账本并同步 ✓' : '同步完成 ✓'); sfx('sync'); buzz(20); }
@@ -2708,11 +2712,25 @@ function renderShare() {
     loadShareData(false).then(() => { if (state.tab === 'share') renderShare(); });
   }
   rows.sort((a, b) => (a.r.updatedAt || 0) - (b.r.updatedAt || 0));
+  const cmts = {};
+  for (const c of state.allComments) {
+    if (c.deleted || !c.recId) continue;
+    (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: '我' });
+  }
+  if (cache && cache.data && Array.isArray(cache.data.comments)) {
+    for (const c of cache.data.comments) {
+      if (c.deleted || !c.recId) continue;
+      (cmts[c.recId] = cmts[c.recId] || []).push({ val: c.val, who: settings.friendName });
+    }
+  }
   const myTotal = mine.reduce((s, r) => s + (r.type === 'expense' ? r.amount : 0), 0);
   const items = rows.map((x) => {
+    const rc = cmts[x.r.id] || [];
+    const reactHtml = rc.length ? `<div class="tl2-reacts">${rc.map((m) => `<span>${esc(m.val)}<i>${esc(m.who)}</i></span>`).join('')}</div>` : '';
     const card = `<div class="tl2-card">
       <div class="tl2-l1">${esc(x.r.catIcon)} ${esc(x.r.catName)}${x.r.note ? ` <em>${esc(x.r.note)}</em>` : ''}</div>
       <div class="tl2-l2"><b class="${x.r.type}">${x.r.type === 'expense' ? '-' : '+'}¥${fmt(x.r.amount)}</b> · ${x.who === 'me' ? '我' : esc(settings.friendName)}</div>
+      ${reactHtml}
     </div>`;
     const timeTxt = mode === 'week' ? `${x.r.date.slice(5).replace('-', '/')} ${hhmm(x.r.updatedAt)}` : hhmm(x.r.updatedAt);
     return `<div class="tl2-row ${x.who}">
@@ -2723,10 +2741,12 @@ function renderShare() {
   }).join('') || '<div class="dp-empty">这段时间两个人都还没记账</div>';
   view.innerHTML = `
     <div class="card">
-      <div class="tl-head">
+      <div class="tl-nav">
         <button class="mini" id="tl-prev">‹</button>
         <span class="tl-day">${rangeLabel}</span>
         <button class="mini" id="tl-next">›</button>
+      </div>
+      <div class="tl-tools">
         <div class="seg-toggle ${mode === 'week' ? 'right' : ''}" id="tl-seg">
           <span class="seg-knob"></span>
           <button class="seg-opt ${mode === 'day' ? 'on' : ''}" data-smode="day">本日</button>
@@ -2765,6 +2785,40 @@ function renderShare() {
   view.querySelector('#tl-next').onclick = () => shift(1);
   view.querySelector('#tl-refresh').onclick = () => { loadShareData(true).then(() => renderShare()); sfx('tap'); };
   view.querySelector('#tl-edit').onclick = () => { state.shareEdit = true; renderShare(); };
+  view.querySelectorAll('.tl2-card').forEach((el, i) => {
+    if (!rows[i]) return;
+    const rid = rows[i].r.id;
+    attachLongPress(el, () => {
+      openSheet('给这笔账贴一个', [
+        { id: '😂', label: '😂 笑死' },
+        { id: '👍', label: '👍 牛啊' },
+        { id: '❤️', label: '❤️ 喜欢' },
+        { id: '😭', label: '😭 好惨' },
+        { id: '🔥', label: '🔥 火了' },
+        { id: '💸', label: '💸 烧钱' },
+        { id: '🤡', label: '🤡 大冤种' },
+        { id: '__text', label: '✏️ 写句话' },
+      ], '', (pick) => {
+        let val = pick;
+        if (pick === '__text') {
+          const t = prompt('评论这句话：');
+          if (!t || !t.trim()) return;
+          val = t.trim().slice(0, 20);
+        }
+        addShareComment(rid, val);
+      });
+    });
+  });
+}
+function addShareComment(recId, val) {
+  const c = { id: genId(), recId, val, updatedAt: Date.now() };
+  state.allComments.push(c);
+  persist();
+  scheduleSync();
+  sfx('coin');
+  buzz(15);
+  toast('已贴上 ' + val);
+  renderShare();
 }
 
 /* ---------------- 导出账单 ---------------- */
@@ -2905,7 +2959,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v95 · 2026-11-30';
+const APP_VER = 'v96 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -2922,14 +2976,24 @@ function renderSettings() {
     </div>`;
   }).join('');
   const ledgerMore = ledgerAll.length > 3 ? `<button class="legend-more" data-sexpand="ledgers">${setExpand.ledgers ? '收起 ∧' : '展开其余 ' + (ledgerAll.length - 3) + ' 个 ∨'}</button>` : '';
-  const groupRows = customGroups().map((G) => `
+  const groupRows = managedGroups().map((G) => {
+    let desc;
+    if (G.kind === 'cat') {
+      desc = '账条式 · 汇总主账本「' + ((state.categories.find((c) => c.id === G.catId) || {}).name || '?') + '」';
+    } else if (G.id === 'virtual-games') {
+      desc = '账条式 · 汇总主账本「游戏」';
+    } else {
+      const gk = groupKeyFor(G.id);
+      desc = '账本式 · 含 ' + state.ledgers.filter((L) => L.group === gk || L.group === G.id).length + ' 个小账本';
+    }
+    return `
     <div class="mrow">
       <span class="mico">${esc(G.icon)}</span>
-      <span class="mname">${esc(G.name)}<em>${G.kind === 'cat'
-    ? '账条式 · 汇总主账本「' + ((state.categories.find((c) => c.id === G.catId) || {}).name || '?') + '」'
-    : '账本式 · 含 ' + state.ledgers.filter((L) => L.group === G.id).length + ' 个小账本'}</em></span>
+      <span class="mname">${esc(G.name)}<em>${desc}</em></span>
+      <button class="mini" data-gren="${esc(G.id)}">改名</button>
       <button class="mini danger" data-gdel="${esc(G.id)}">删除</button>
-    </div>`).join('') || '<div class="dp-empty">还没有自定义分类，用顶部"＋ 新分类"创建</div>';
+    </div>`;
+  }).join('') || '<div class="dp-empty">还没有分类，用顶部"＋ 新分类"创建</div>';
   const peopleAll = state.allPeople.filter((p) => !p.deleted);
   const peopleShown = setExpand.people ? peopleAll : peopleAll.slice(0, 3);
   const peopleRows = peopleShown.map((p) => `
@@ -3125,6 +3189,21 @@ function renderSettings() {
   });
   view.querySelectorAll('[data-pedit]').forEach((b) => { b.onclick = () => editPerson(b.dataset.pedit); });
   view.querySelectorAll('[data-gdel]').forEach((b) => { b.onclick = () => deleteGroup(b.dataset.gdel); });
+  view.querySelectorAll('[data-gren]').forEach((b) => {
+    b.onclick = () => {
+      const G = state.allLedgers.find((x) => x.id === b.dataset.gren && !x.deleted);
+      if (!G) return;
+      const name = prompt('分类名称：', G.name);
+      if (name !== null && name.trim()) G.name = name.trim().slice(0, 10);
+      const icon = prompt('图标（表情）：', G.icon);
+      if (icon !== null && icon.trim()) G.icon = icon.trim().slice(0, 8);
+      G.updatedAt = Date.now();
+      persist();
+      reload();
+      scheduleSync();
+      toast('已更新分类');
+    };
+  });
   view.querySelectorAll('[data-pdel]').forEach((b) => { b.onclick = () => deletePerson(b.dataset.pdel); });
   const bap = view.querySelector('#btn-add-person');
   if (bap) bap.onclick = () => addPerson().then(() => render());
@@ -3277,8 +3356,9 @@ window.addEventListener('appinstalled', () => {
     state.allCategories = d0.categories;
     state.allLedgers = d0.ledgers;
     state.allPeople = d0.people;
+    state.allComments = d0.comments;
     const h = location.hash.replace('#', '');
-    if (['add', 'list', 'stats', 'set'].includes(h)) state.tab = h;
+    if (['add', 'list', 'stats', 'share', 'set'].includes(h)) state.tab = h;
     const qs = new URLSearchParams(location.search);
     const lp = qs.get('l');
     if (lp) state.ledgerId = lp;

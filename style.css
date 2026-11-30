@@ -666,3 +666,13 @@ canvas { width: 100%; display: block; touch-action: none; }
   font-size: 10px; color: var(--sub); position: relative; z-index: 1;
   background: var(--bg); padding: 2px 4px; margin-top: 3px; white-space: nowrap;
 }
+
+/* ---------- 共享页头布局 ---------- */
+.tl-nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.tl-tools { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.tl2-reacts { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+.tl2-reacts span {
+  background: var(--card); border-radius: 999px; padding: 2px 8px; font-size: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.tl2-reacts i { font-style: normal; font-size: 9.5px; color: var(--faint); margin-left: 3px; }
