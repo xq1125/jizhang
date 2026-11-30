@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /* 记账本前端 —— 离线优先：数据存本机 localStorage，联网时经 GitHub Gist 多设备同步 */
 
 const $ = (s) => document.querySelector(s);
@@ -3060,7 +3060,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v105 · 2026-11-30';
+const APP_VER = 'v106 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3120,19 +3120,6 @@ function renderSettings() {
   initExportState();
   view.innerHTML = `
     <div class="card">
-      <div class="chart-title">安装成 App</div>
-      ${isStandalone
-        ? '<div class="set-help">✓ 当前已作为 App 运行（桌面图标打开）</div>'
-        : `<div class="set-help">
-             ${deferredPrompt ? '<button class="mini" id="btn-install-now" style="margin-bottom:8px">📲 一键安装成应用</button><br>' : ''}
-             <b>Chrome / Edge（安卓）</b>：菜单 ⋮ → 「安装应用」。<br>
-             <b>QQ浏览器 / UC / 自带浏览器</b>：不支持一键安装，请用菜单 → 「添加至桌面」；想要真正的 App 体验建议装 Edge 或 Chrome。<br>
-             <b>iPhone（Safari）</b>：底部分享按钮 → 「添加到主屏幕」。<br>
-             <b>都不行？</b>直接下载 <a href="./jizhang.apk">安卓 APK 安装包</a>，装完就是独立 App。<br>
-             微信里点开的链接请先选「在浏览器打开」。
-           </div>`}
-    </div>
-    <div class="card">
       <div class="chart-title">交互体验</div>
       <div class="frow"><span class="fk" style="width:auto;flex:1">音效与震动</span>
         <button class="mini" id="sound-toggle">${settings.sound ? '已开启' : '已关闭'}</button></div>
@@ -3162,14 +3149,6 @@ function renderSettings() {
       <div class="frow"><span class="fk">到</span><button class="exp-btn" id="exp-to">${esc(mLabel(exportState.to))} ▾</button></div>
       <button class="btn-primary" id="btn-export">导出 CSV 文档</button>
       <div class="set-help">按所选账本和时间范围导出，Excel / WPS 可直接打开；文件会保存到手机或电脑的下载目录。</div>
-    </div>
-    <div class="card">
-      <div class="chart-title">好友共享</div>
-      <div class="set-help">选一段时间 → 生成共享码 → 微信发给好友；好友在他的 App 里粘贴导入，这些账就进入他的账本（按记录去重，不会重复）。反过来他分享给你的也一样。</div>
-      <div class="frow"><span class="fk">范围</span><button class="exp-btn" id="shr-range">${esc(shareRangeLabel())} ▾</button></div>
-      <button class="mini" id="shr-export" style="margin-bottom:4px">① 生成共享码</button>
-      <textarea class="shr-ta" id="shr-ta" placeholder="② 共享码会出现在这里（自动复制，发给好友）；或把好友的共享码粘贴到这里"></textarea>
-      <button class="btn-primary" id="shr-import">③ 导入好友共享</button>
     </div>
     <div class="card">
       <div class="chart-title">多设备同步（GitHub 私有账本）</div>
