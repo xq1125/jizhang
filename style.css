@@ -781,3 +781,12 @@ canvas { width: 100%; display: block; touch-action: none; }
 
 .amt-hint { color: var(--faint); font-size: 11.5px; }
 .amt-hint.calc { color: var(--primary-dark); font-weight: 600; }
+
+/* ---------- 常用备注快捷胶囊 ---------- */
+.note-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.note-chips::-webkit-scrollbar { display: none; }
+.nchip {
+  flex: none; border: 1px dashed var(--line); background: var(--card); color: var(--sub);
+  font-size: 12.5px; padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: all .15s ease;
+}
+.nchip:active { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-pale); transform: scale(0.94); }

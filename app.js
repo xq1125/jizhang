@@ -1716,12 +1716,28 @@ function calcExpr(s) {
   return null;
 }
 
+/* 常用备注：从历史记录按出现频次取前 8（短备注才进候选） */
+function topNotes() {
+  const cnt = new Map();
+  for (const r of state.allRecords) {
+    if (r.deleted || !r.note) continue;
+    const n = String(r.note).trim();
+    if (!n || n.length > 12) continue;
+    cnt.set(n, (cnt.get(n) || 0) + 1);
+  }
+  return Array.from(cnt.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map((e) => e[0]);
+}
+
 function renderForm(view) {
   const f = state.form;
   const cats = state.categories.filter((c) => c.type === f.type && c.id !== SYS_HUIZONG.id);
   if (f.categoryId && cats.findIndex((c) => c.id === f.categoryId) >= EXPAND_LIMIT) catsExpanded = true;
   const collapsible = cats.length > EXPAND_LIMIT;
   const shown = (collapsible && !catsExpanded) ? cats.slice(0, EXPAND_LIMIT) : cats;
+  const noteChips = topNotes();
   const editing = f.editingId != null;
   view.innerHTML = `
     <div class="card">
@@ -1755,6 +1771,7 @@ function renderForm(view) {
       </div>
       <div class="frow"><span class="fk">日期</span><input type="date" id="f-date" value="${esc(f.date)}"></div>
       <div class="frow"><span class="fk">备注</span><input id="f-note" maxlength="60" placeholder="选填" value="${esc(f.note)}"></div>
+      ${noteChips.length ? `<div class="note-chips">${noteChips.map((n) => `<button class="nchip" data-note="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
       ${f.linkable ? `
       <div class="frow"><span class="fk">关联</span><button class="exp-btn" id="f-link">${esc(f.link ? ((state.ledgers.find((x) => x.id === f.link) || {}).icon || '') + ' ' + ((state.ledgers.find((x) => x.id === f.link) || {}).name || '') : '不关联')} ▾</button></div>` : ''}
       ${editing ? `
@@ -1802,6 +1819,15 @@ function renderForm(view) {
   };
   view.querySelector('#f-date').onchange = (e) => { f.date = e.target.value; };
   view.querySelector('#f-note').oninput = (e) => { f.note = e.target.value; };
+  view.querySelectorAll('.nchip').forEach((b) => {
+    b.onclick = () => {
+      const n = b.dataset.note;
+      f.note = n;
+      view.querySelector('#f-note').value = n;
+      sfx('tap');
+      buzz(8);
+    };
+  });
   const fl = view.querySelector('#f-link');
   if (fl) fl.onclick = () => {
     const opts = [{ id: '', label: '不关联' }].concat(
@@ -3164,7 +3190,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v115 · 2026-11-30';
+const APP_VER = 'v116 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
