@@ -3093,7 +3093,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v110 · 2026-11-30';
+const APP_VER = 'v111 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3289,9 +3289,19 @@ function renderSettings() {
     if (settings.vibrate) buzz([30, 40, 30]);
     render();
   };
-  view.querySelector('#btn-reload').onclick = () => {
-    toast('正在检查更新…');
-    setTimeout(() => location.reload(), 300);
+  view.querySelector('#btn-reload').onclick = async () => {
+    toast('深度清理缓存并检查更新…');
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch (e) { /* ignore */ }
+    setTimeout(() => location.reload(), 400);
   };
   view.querySelector('#btn-sound-test').onclick = () => {
     if (!settings.sound) { toast('音效已关闭，先点上面的开关开启', true); return; }
