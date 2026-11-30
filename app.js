@@ -92,6 +92,9 @@ const state = {
   selDate: todayStr(),
   showForm: false,
   gameSel: null,
+  period: 'm0',
+  catFilter: null,
+  search: '',
   dayIdx: null,
   multiSel: false,
   selected: new Set(),
@@ -341,6 +344,37 @@ function hasCalendarView() {
   return !!state.allLedgers.find((L) => L.id === lid && !L.deleted);
 }
 
+/* 启动加载动画：渲染完成即淡出，兜底 8 秒强制关 */
+function hideSplash() {
+  const sp = document.getElementById('splash');
+  if (!sp || sp.classList.contains('gone')) return;
+  sp.classList.add('gone');
+  setTimeout(() => sp.remove(), 400);
+}
+setTimeout(hideSplash, 8000);
+
+/* ---------------- 周期统计（结余卡切换） ---------------- */
+const PERIODS = [['m0', '本月'], ['m1', '上月'], ['m2', '上上月'], ['y0', '今年'], ['y1', '去年']];
+function periodRange(p) {
+  const now = new Date();
+  if (p === 'y0') return [`${now.getFullYear()}-01-01`, `${now.getFullYear()}-12-31`];
+  if (p === 'y1') return [`${now.getFullYear() - 1}-01-01`, `${now.getFullYear() - 1}-12-31`];
+  const d = new Date(now.getFullYear(), now.getMonth() - Number(p.slice(1)), 1);
+  const y = d.getFullYear(); const m = d.getMonth() + 1;
+  const last = new Date(y, m, 0).getDate();
+  return [`${y}-${pad2(m)}-01`, `${y}-${pad2(m)}-${pad2(last)}`];
+}
+function periodStats(p) {
+  const [from, to] = periodRange(p);
+  let exp = 0; let inc = 0;
+  for (const r of state.allRecords) {
+    if (r.deleted || r.mirror || (r.ledgerId || 'main') !== 'main') continue;
+    if (r.date < from || r.date > to) continue;
+    if (r.type === 'expense') exp += r.amount; else inc += r.amount;
+  }
+  return { expense: exp, income: inc, net: inc - exp };
+}
+
 function renderHeader() {
   const main = state.ledgerId === 'main';
   const virtual = state.ledgerId === VIRTUAL_GAMES;
@@ -352,10 +386,24 @@ function renderHeader() {
   $('#this-month').style.display = cal ? '' : 'none';
   const grpH = asGroup(state.ledgerId);
   const builtinH = BUILTIN_GROUPS.some((b) => b.id === state.ledgerId);
-  $('.hero-k').textContent = main ? '本月支出'
+  const pr = $('#period-row');
+  if (pr) {
+    if (main) {
+      pr.hidden = false;
+      pr.innerHTML = PERIODS.map(([k, l]) => `<button class="pchip ${state.period === k ? 'on' : ''}" data-period="${k}">${l}</button>`).join('');
+      pr.querySelectorAll('[data-period]').forEach((b) => {
+        b.onclick = () => { state.period = b.dataset.period; sfx('tap'); render(); };
+      });
+    } else {
+      pr.hidden = true;
+      pr.innerHTML = '';
+    }
+  }
+  const pLabel = { m0: '本月支出', m1: '上月支出', m2: '上上月支出', y0: '今年支出', y1: '去年支出' };
+  $('.hero-k').textContent = main ? (pLabel[state.period] || '本月支出')
     : (grpH ? grpH.name + '总支出'
       : (builtinH ? groupMeta(state.ledgerId).name + '总支出' : '总支出'));
-  const s = state.stats;
+  const s = main && state.period !== 'm0' ? periodStats(state.period) : state.stats;
   setNum($('#sum-expense'), s.expense);
   setNum($('#sum-income'), s.income);
   const net = $('#sum-net');
@@ -1171,6 +1219,8 @@ let navDepth = 0;
 function navLedger(lid, gameSel) {
   state.ledgerId = lid;
   state.gameSel = gameSel || null;
+  state.catFilter = null;
+  state.search = '';
   reload();
   try { history.pushState({ lid: state.ledgerId, gs: state.gameSel }, ''); navDepth += 1; } catch (e) { /* ignore */ }
 }
@@ -1448,6 +1498,18 @@ function openForm(rec) {
   render();
 }
 
+/* 四则运算：50/2 → 25（仅数字与运算符，安全求值） */
+function calcExpr(s) {
+  s = String(s || '').trim();
+  if (s.length > 24 || !/[+\-*/]/.test(s)) return null;
+  if (!/^[\d.+\-*/() ]+$/.test(s)) return null;
+  try {
+    const v = Function('"use strict";return (' + s + ')')();
+    if (typeof v === 'number' && isFinite(v) && v > 0) return Math.round(v * 100) / 100;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+
 function renderForm(view) {
   const f = state.form;
   const cats = state.categories.filter((c) => c.type === f.type && c.id !== SYS_HUIZONG.id);
@@ -1469,8 +1531,9 @@ function renderForm(view) {
       <div class="frow"><span class="fk">游戏</span><button class="exp-btn" id="f-game">${esc(f.game || '选哪个游戏')} ▾</button></div>` : ''}
       <div class="amount-row">
         <span class="yen">¥</span>
-        <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(f.amount)}" autofocus>
+        <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00 或 50/2" value="${esc(f.amount)}" autofocus>
       </div>
+      <div class="amt-hint" id="amt-hint"></div>
       <div class="cat-grid">
         ${shown.map((c) => `
           <button class="cat ${c.id === f.categoryId ? 'sel' : ''}" data-cat="${esc(c.id)}">
@@ -1509,10 +1572,25 @@ function renderForm(view) {
   const more = view.querySelector('#cat-more');
   if (more) more.onclick = () => { catsExpanded = !catsExpanded; render(); };
   view.querySelector('[data-addcat]').onclick = () => openCatSheet(state.form.type);
-  view.querySelector('#amount').oninput = (e) => {
+  const amtEl = view.querySelector('#amount');
+  amtEl.oninput = (e) => {
     f.amount = e.target.value;
     sfx('key');
     buzz(6);
+    const hint = view.querySelector('#amt-hint');
+    if (hint) {
+      const v = calcExpr(e.target.value);
+      hint.textContent = v != null ? `＝ ¥${v.toFixed(2)}（失焦自动应用）` : '';
+    }
+  };
+  amtEl.onblur = (e) => {
+    const v = calcExpr(e.target.value);
+    if (v != null) {
+      e.target.value = String(v);
+      f.amount = e.target.value;
+      const hint = view.querySelector('#amt-hint');
+      if (hint) hint.textContent = '';
+    }
   };
   view.querySelector('#f-date').onchange = (e) => { f.date = e.target.value; };
   view.querySelector('#f-note').oninput = (e) => { f.note = e.target.value; };
@@ -1894,6 +1972,18 @@ function applyBatchDelete() {
   });
 }
 
+function bindListExtras(view) {
+  const sb = view.querySelector('#lt-search');
+  if (sb) {
+    sb.onkeydown = (e) => { if (e.key === 'Enter') { state.search = sb.value; render(); } };
+    sb.onblur = () => { if (state.search !== sb.value) { state.search = sb.value; render(); } };
+  }
+  const cc = view.querySelector('#clear-cat');
+  if (cc) cc.onclick = () => { state.catFilter = null; render(); };
+  const cs = view.querySelector('#clear-search');
+  if (cs) cs.onclick = () => { state.search = ''; render(); };
+}
+
 function renderList() {
   const view = $('#view');
   const grpNow = asGroup(state.ledgerId);
@@ -1929,8 +2019,20 @@ function renderList() {
     filterBar = `<div class="day-filter"><span>📅 ${dayLabel(state.dayFilter)}</span>
       <button id="clear-day">看全月 ✕</button></div>`;
   }
+  if (state.catFilter) {
+    const c = state.allCategories.find((x) => x.id === state.catFilter && !x.deleted);
+    recs = recs.filter((r) => r.catId === state.catFilter);
+    filterBar = `<div class="day-filter"><span>${c ? esc(c.icon) + ' ' + esc(c.name) : '分类'}${state.ledgerId === 'main' ? ' · ' + monthLabel(state.month) : ''}明细</span>
+      <button id="clear-cat">全部 ✕</button></div>`;
+  }
+  if (state.search && state.search.trim()) {
+    const q = state.search.trim().toLowerCase();
+    recs = recs.filter((r) => (((r.note || '') + ' ' + r.catName + ' ' + r.date + ' ' + (r.amount / 100)).toLowerCase().includes(q)));
+    filterBar += `<div class="day-filter"><span>🔍 "${esc(state.search.trim())}" 的结果</span><button id="clear-search">清除 ✕</button></div>`;
+  }
   const ms = state.multiSel;
   const tools = `<div class="list-tools">
+      <input class="lt-search" id="lt-search" placeholder="🔍 搜备注/分类/金额/日期" value="${esc(state.search || '')}">
       <button class="mini" id="btn-multi">${ms ? '✕ 退出多选' : '☑ 多选移动'}</button>
       ${ms ? '<span class="lt-hint">勾选记录，底部统一改日期/账本；点日期头全选当天</span>' : '<span class="lt-hint">长按记录可多选</span>'}
     </div>`;
@@ -1941,6 +2043,7 @@ function renderList() {
         : '这个账本还没有记录<br>去「记一笔」开始吧'}</div>`;
     bindClearDay(view);
     bindMultiToggle(view);
+    bindListExtras(view);
     return;
   }
   const groups = new Map();
@@ -1965,6 +2068,7 @@ function renderList() {
   bindMultiToggle(view);
   bindJLinks(view);
   bindTripJumps(view);
+  bindListExtras(view);
   const gb = view.querySelector('#game-back');
   if (gb) gb.onclick = () => navLedger(VIRTUAL_GAMES);
 
@@ -2202,7 +2306,7 @@ function renderStats() {
   }
   incCats.forEach((c, i) => colorOf.set(c, PALETTE[i % PALETTE.length]));
   const legendRows = (cats, total) => cats.map((c) => `
-    <div class="legend-item">
+    <div class="legend-item clickable" data-catjump="${esc(c.id || c.name)}">
       <div class="legend-line">
         <span class="l-name">${esc(c.icon)} ${esc(c.name)}</span>
         <span class="l-val">¥${fmt(c.amount)}</span>
@@ -2358,6 +2462,19 @@ function renderStats() {
   view.querySelectorAll('[data-legend]').forEach((b) => {
     b.onclick = () => { legendState[b.dataset.legend] = !legendState[b.dataset.legend]; renderStats(); };
   });
+  view.querySelectorAll('[data-catjump]').forEach((el) => {
+    el.onclick = () => {
+      const key = el.dataset.catjump;
+      const c = state.allCategories.find((x) => (x.id === key || x.name === key) && !x.deleted);
+      if (!c) return;
+      sfx('tap');
+      state.catFilter = c.id;
+      state.search = '';
+      state.dayFilter = null;
+      state.tab = 'list';
+      render();
+    };
+  });
 }
 
 /* ---------------- 导出账单 ---------------- */
@@ -2373,6 +2490,62 @@ function initExportState() {
   if (!exportState) exportState = { ledger: 'all', from: months[0], to: months[months.length - 1] };
   if (!months.includes(exportState.from)) exportState.from = months[0];
   if (!months.includes(exportState.to)) exportState.to = months[months.length - 1];
+}
+
+/* ---------------- 好友共享 ---------------- */
+let shareState = { range: 'week', from: '', to: '' };
+function shareRangeLabel() {
+  return { week: '本周', lastweek: '上周', month: '本月', custom: shareState.from ? `${shareState.from} ~ ${shareState.to}` : '自定义' }[shareState.range] || '本周';
+}
+function shareRangeDates() {
+  if (shareState.range === 'custom' && shareState.from && shareState.to) return [shareState.from, shareState.to];
+  const now = new Date();
+  const fmtD = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const dow = (now.getDay() + 6) % 7;
+  const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+  if (shareState.range === 'week') return [fmtD(mon), fmtD(new Date(mon.getTime() + 6 * 864e5))];
+  if (shareState.range === 'lastweek') return [fmtD(new Date(mon.getTime() - 7 * 864e5)), fmtD(new Date(mon.getTime() - 864e5))];
+  return [fmtD(new Date(now.getFullYear(), now.getMonth(), 1)), fmtD(new Date(now.getFullYear(), now.getMonth() + 1, 0))];
+}
+function exportShare(view) {
+  const [from, to] = shareRangeDates();
+  const rs = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.date >= from && r.date <= to)
+    .map((r) => {
+      const o = { id: r.id, ledgerId: r.ledgerId || 'main', type: r.type, amount: r.amount, catId: r.catId, catName: r.catName, catIcon: r.catIcon, date: r.date, note: r.note || '', updatedAt: r.updatedAt };
+      if (r.tripId) o.tripId = r.tripId;
+      return o;
+    });
+  if (!rs.length) { toast('这段时间没有记录', true); sfx('error'); return; }
+  const code = 'JZ1' + btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, from, to, records: rs }))));
+  view.querySelector('#shr-ta').value = code;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(
+      () => toast(`共享码已复制（${rs.length} 条），发给好友吧`),
+      () => toast(`共享码已生成（${rs.length} 条），长按文本框复制`));
+  } else {
+    toast(`共享码已生成（${rs.length} 条），长按文本框复制`);
+  }
+  sfx('coin');
+}
+function importShare(view) {
+  const code = (view.querySelector('#shr-ta').value || '').trim();
+  if (!code.startsWith('JZ1')) { toast('先把好友的共享码粘贴到文本框', true); sfx('error'); return; }
+  let payload;
+  try { payload = JSON.parse(decodeURIComponent(escape(atob(code.slice(3))))); }
+  catch (e) { toast('共享码无效，检查是否复制完整', true); sfx('error'); return; }
+  if (!payload || !Array.isArray(payload.records)) { toast('共享码无效', true); return; }
+  let added = 0; let updated = 0;
+  for (const r of payload.records) {
+    if (!r || !r.id) continue;
+    const cur = state.allRecords.find((x) => x.id === r.id);
+    if (!cur) { state.allRecords.push(Object.assign({ deleted: false }, r)); added += 1; }
+    else if ((r.updatedAt || 0) > (cur.updatedAt || 0)) { Object.assign(cur, r); updated += 1; }
+  }
+  if (!persist()) return;
+  reload();
+  scheduleSync();
+  sfx('sync');
+  toast(`导入完成：新增 ${added} 条${updated ? `，更新 ${updated} 条` : ''}`);
 }
 function monthList() {
   let min = null, max = null;
@@ -2442,7 +2615,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v79 · 2026-11-27';
+const APP_VER = 'v80 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -2514,6 +2687,14 @@ function renderSettings() {
       <div class="set-help">按所选账本和时间范围导出，Excel / WPS 可直接打开；文件会保存到手机或电脑的下载目录。</div>
     </div>
     <div class="card">
+      <div class="chart-title">好友共享</div>
+      <div class="set-help">选一段时间 → 生成共享码 → 微信发给好友；好友在他的 App 里粘贴导入，这些账就进入他的账本（按记录去重，不会重复）。反过来他分享给你的也一样。</div>
+      <div class="frow"><span class="fk">范围</span><button class="exp-btn" id="shr-range">${esc(shareRangeLabel())} ▾</button></div>
+      <button class="mini" id="shr-export" style="margin-bottom:4px">① 生成共享码</button>
+      <textarea class="shr-ta" id="shr-ta" placeholder="② 共享码会出现在这里（自动复制，发给好友）；或把好友的共享码粘贴到这里"></textarea>
+      <button class="btn-primary" id="shr-import">③ 导入好友共享</button>
+    </div>
+    <div class="card">
       <div class="chart-title">多设备同步（GitHub 私有账本）</div>
       <div class="set-row">
         <div class="set-k">GitHub Token（gist 权限）</div>
@@ -2573,6 +2754,29 @@ function renderSettings() {
     const opts = monthList().map((m) => ({ id: m, label: mLabel(m) }));
     openSheet('结束月份', opts, exportState.to, (id) => { exportState.to = id; upd('#exp-to', mLabel(id)); });
   };
+  const shrRange = view.querySelector('#shr-range');
+  if (shrRange) shrRange.onclick = () => {
+    openSheet('共享哪段时间', [
+      { id: 'week', label: '📅 本周（周一至今）' },
+      { id: 'lastweek', label: '📅 上周' },
+      { id: 'month', label: '📅 本月' },
+      { id: 'custom', label: '✏️ 自定义日期' },
+    ], shareState.range, (id) => {
+      if (id === 'custom') {
+        const from = prompt('开始日期（如 2026-11-20）：', shareState.from || todayStr());
+        if (!from || !/^\d{4}-\d{2}-\d{2}$/.test(from.trim())) return;
+        const to = prompt('结束日期（如 2026-11-27）：', shareState.to || todayStr());
+        if (!to || !/^\d{4}-\d{2}-\d{2}$/.test(to.trim())) return;
+        shareState.from = from.trim(); shareState.to = to.trim();
+      }
+      shareState.range = id;
+      shrRange.textContent = shareRangeLabel() + ' ▾';
+    });
+  };
+  const shrExport = view.querySelector('#shr-export');
+  if (shrExport) shrExport.onclick = () => exportShare(view);
+  const shrImport = view.querySelector('#shr-import');
+  if (shrImport) shrImport.onclick = () => importShare(view);
   const inst = view.querySelector('#btn-install-now');
   if (inst) inst.onclick = async () => {
     if (!deferredPrompt) return;
@@ -2771,6 +2975,7 @@ window.addEventListener('appinstalled', () => {
     ensureBuiltinMeta();
     clearMirrors();
     reload();
+    hideSplash();
     try { history.replaceState({ lid: state.ledgerId, gs: null }, ''); } catch (e) { /* ignore */ }
     setupBackHandling();
     if ('serviceWorker' in navigator && window.isSecureContext) {
