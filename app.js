@@ -926,7 +926,11 @@ async function addPerson() {
           img.onerror = () => { p.avatar = '📷'; finish(); };
           img.src = URL.createObjectURL(file);
         };
+        inp.style.position = 'fixed';
+        inp.style.left = '-9999px';
+        document.body.appendChild(inp);
         inp.click();
+        inp.oncancelled = () => setTimeout(() => inp.remove(), 500);
       } else {
         p.avatar = pick || '👤';
         finish();
@@ -971,7 +975,11 @@ async function editPerson(id) {
         img.onerror = done;
         img.src = URL.createObjectURL(file);
       };
+      inp.style.position = 'fixed';
+      inp.style.left = '-9999px';
+      document.body.appendChild(inp);
       inp.click();
+      inp.oncancelled = () => setTimeout(() => inp.remove(), 500);
     } else if (pick) {
       p.avatar = pick;
       done();
@@ -1476,7 +1484,11 @@ function photoCapture() {
     const file = inp.files && inp.files[0];
     if (file) recognizeImage(file);
   };
+  inp.style.position = 'fixed';
+  inp.style.left = '-9999px';
+  document.body.appendChild(inp);
   inp.click();
+  inp.oncancelled = () => setTimeout(() => inp.remove(), 500);
 }
 async function recognizeImage(file) {
   toast('📷 正在加载识别引擎（首次稍慢，之后走缓存）…');
@@ -2888,7 +2900,11 @@ function editMyProfile() {
             img.onerror = () => { state.profile.avatar = '📷'; saveProfile(); };
             img.src = URL.createObjectURL(file);
           };
-          inp.click();
+          inp.style.position = 'fixed';
+        inp.style.left = '-9999px';
+        document.body.appendChild(inp);
+        inp.click();
+        inp.oncancelled = () => setTimeout(() => inp.remove(), 500);
         } else {
           state.profile.avatar = pick || '🙂';
           saveProfile();
@@ -3244,7 +3260,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v124 · 2026-11-30';
+const APP_VER = 'v125 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
