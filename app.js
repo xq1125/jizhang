@@ -390,24 +390,24 @@ function setupSyncGestures() {
   let startY = -1; let dy = 0; let active = false;
   const top = () => window.scrollY || document.documentElement.scrollTop || 0;
   window.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1 && top() <= 0) { startY = e.touches[0].clientY; dy = 0; active = true; }
+    if (e.touches.length === 1 && top() <= 2) { startY = e.touches[0].clientY; dy = 0; active = true; }
     else active = false;
   }, { passive: true });
   window.addEventListener('touchmove', (e) => {
     if (!active) return;
     dy = e.touches[0].clientY - startY;
     if (dy <= 0) { bar.classList.remove('show'); return; }
-    const p = Math.min(1, dy / 80);
+    const p = Math.min(1, dy / 60);
     bar.classList.add('show');
     bar.style.transform = `translateY(${Math.min(dy * 0.5, 44)}px)`;
-    bar.querySelector('.pull-txt').textContent = dy > 80 ? '松开立即同步' : '下拉同步';
+    bar.querySelector('.pull-txt').textContent = dy > 60 ? '松开立即同步' : '下拉同步';
     bar.querySelector('.pull-ico').style.transform = `rotate(${p * 360}deg)`;
-    if (dy > 80 && e.cancelable) e.preventDefault();
+    if (dy > 60 && e.cancelable) e.preventDefault();
   }, { passive: false });
   const endPull = () => {
     if (!active) return;
     active = false;
-    if (dy > 80) {
+    if (dy > 60) {
       bar.classList.add('loading');
       bar.querySelector('.pull-txt').textContent = '同步中…';
       doSync('manual').finally(() => {
@@ -1445,6 +1445,11 @@ function setupBackHandling() {
     if (navDepth > 0) {
       navDepth -= 1;
       history.back();
+    } else if (state.tab !== 'add') {
+      state.tab = 'add';
+      render();
+      sfx('tap');
+      buzz(10);
     } else {
       C.Plugins.App.exitApp();
     }
@@ -3190,7 +3195,7 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v116 · 2026-11-30';
+const APP_VER = 'v117 · 2026-11-30';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
