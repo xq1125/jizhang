@@ -1,10 +1,14 @@
 /* 记账本 Service Worker —— 缓存应用外壳，离线可用；GitHub API 不拦截 */
-const VERSION = 'jizhang-v140';
+const VERSION = 'jizhang-v141';
 const SHELL = [
   './',
   './index.html',
   './style.css',
-  './app.js',
+  './app-core.js',
+  './app-nav.js',
+  './app-views.js',
+  './app-data.js',
+  './app-boot.js',
   './sync.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

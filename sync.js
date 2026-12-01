@@ -215,7 +215,45 @@
     return JSON.parse(txt);
   }
 
-  const JZ = { syncNow, mergeList, findGist, readLedger, readLedgerById, getLedgerRawUrl, writeBackup, readBackup, GIST_FILE };
+  const ARCHIVE_DESC = 'jizhang-ledger-archive';
+  const ARCHIVE_FILE = 'jizhang-archive.json';
+
+  async function findArchiveGist(token) {
+    const list = await gh('/gists?per_page=100', {}, token);
+    const g = (list || []).find((x) => x.description === ARCHIVE_DESC);
+    return g ? g.id : null;
+  }
+
+  async function writeArchive(token, gistId, json) {
+    let id = gistId || await findArchiveGist(token);
+    const files = { [ARCHIVE_FILE]: { content: json } };
+    if (!id) {
+      const g = await gh('/gists', {
+        method: 'POST',
+        body: JSON.stringify({ description: ARCHIVE_DESC, public: false, files }),
+      }, token);
+      return g.id;
+    }
+    await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) }, token);
+    return id;
+  }
+
+  async function readArchive(token, gistId) {
+    const id = gistId || await findArchiveGist(token);
+    if (!id) return null;
+    const g = await gh('/gists/' + id, {}, token);
+    const f = g.files && g.files[ARCHIVE_FILE];
+    if (!f) return null;
+    let txt = f.content;
+    if (txt == null || f.truncated) {
+      const raw = await fetch(f.raw_url);
+      if (!raw.ok) throw new Error('读取归档失败');
+      txt = await raw.text();
+    }
+    return JSON.parse(txt);
+  }
+
+  const JZ = { syncNow, mergeList, findGist, readLedger, readLedgerById, getLedgerRawUrl, writeBackup, readBackup, writeArchive, readArchive, GIST_FILE };
   if (typeof module !== 'undefined' && module.exports) module.exports = JZ;
   else global.JZ = JZ;
 })(typeof window !== 'undefined' ? window : globalThis);
