@@ -54,9 +54,9 @@ chev(880)
 # C4 子系统/模块（4列×5行）
 coltitle(900, 680, "子系统 · 模块")
 cols = [
-    ("记账系统", ["记一笔·两下完成", "拍照OCR识别", "四则运算", "批量移动删除", "关联小账本"]),
-    ("呈现系统", ["日历总览", "明细搜索多选", "统计图表", "月⇄年·年度总结", "导出CSV"]),
-    ("账目系统", ["主+小账本", "分组管理", "游戏账条", "分类回收站", "同行人头像"]),
+    ("记账系统", ["记一笔·两下完成", "拍照OCR·批量", "四则运算", "周期账单", "关联小账本"]),
+    ("呈现系统", ["日历总览", "全时段搜索", "统计图表", "月⇄年·年度总结", "导出·备份"]),
+    ("账目系统", ["主+小账本", "分组管理", "品牌账条", "分类回收站", "同行人头像"]),
     ("共享系统", ["实时时间轴", "本日/本周", "贴表情评论", "共享链接", "账号资料条"]),
 ]
 for ci, (name, items) in enumerate(cols):
@@ -69,8 +69,8 @@ chev(1592)
 # C5 中台引擎
 coltitle(1610, 300, "中台引擎")
 mid = [
-    ("同步引擎", ["LWW 合并", "墓碑软删除", "元数据保护"]),
-    ("数据模型", ["记录·分类·账本", "同伴·评论·资料", "tripId·linkLid"]),
+    ("同步引擎", ["LWW 合并", "墓碑软删除", "备份·归档"]),
+    ("数据模型", ["记录·分类·账本", "同伴·评论·周期", "tripId·recSrc"]),
     ("交互引擎", ["音效·震动开关", "长按·滑动手势", "自定义弹窗"]),
 ]
 for i, (t, subs) in enumerate(mid):
@@ -83,8 +83,8 @@ chev(1922)
 
 # C6 数据/资产
 coltitle(1940, 230, "数据 · 资产")
-for i, t in enumerate(["GitHub 私有 Gist", "本机存储", "Cloudflare Pages", "GitHub Pages", "三年历史账单", "图标资产", "使用说明"]):
-    box(1940, 186 + i * 72, 230, 60, t, fs=14.5)
+for i, t in enumerate(["主 Gist · 真源", "备份 Gist · 月度", "归档 Gist · 冷数据", "本机存储", "Cloudflare Pages", "GitHub Pages", "三年历史账单", "图标·文档·视频"]):
+    box(1940, 176 + i * 66, 230, 56, t, fs=14)
 chev(2182)
 
 # C7 依赖
@@ -92,7 +92,7 @@ coltitle(2200, 170, "依赖")
 for i, t in enumerate(["GitHub API", "Capacitor 壳", "Service Worker", "WebAudio·震动", "Tesseract OCR"]):
     box(2200, 186 + i * 72, 170, 60, t, fs=13)
 
-add(f'<text x="1200" y="880" font-size="14" fill="{GRAY}" text-anchor="middle">记账本 v137 · 家庭账本 + GitHub 私有云同步 + 好友实时共享 ｜ 核心用户层 → 场景层 → 渠道层 → 子系统层 → 中台层 → 数据层 → 依赖层</text>')
+add(f'<text x="1200" y="880" font-size="14" fill="{GRAY}" text-anchor="middle">记账本 v158 · 家庭账本 + GitHub 私有云同步 + 好友实时共享 + 自动备份归档 ｜ 核心用户层 → 场景层 → 渠道层 → 子系统层 → 中台层 → 数据层 → 依赖层</text>')
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="Microsoft YaHei, PingFang SC, sans-serif">\n'
        + "\n".join(parts) + "\n</svg>")

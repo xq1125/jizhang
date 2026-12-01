@@ -75,9 +75,9 @@ hdiv(640)
 # L5 子系统/服务模块层
 label(880, "子系统/服务模块层")
 cols = [
-    ("记账系统", ["记一笔·两下完成", "拍照 OCR 识别", "四则运算 50/2→25", "批量移动·改日期", "关联小账本·合并行"]),
-    ("呈现系统", ["日历总览·滑动换月", "明细·搜索·多选", "统计饼图·柱状交互", "月⇄年切换·年度总结", "导出 CSV 账单"]),
-    ("账目系统", ["主账本 + 小账本", "分组：旅游/线下/其他", "游戏账条·自定义分类", "分类回收站·30 天", "同行人·照片头像"]),
+    ("记账系统", ["记一笔·两下完成", "拍照OCR·批量连记", "四则运算·备注胶囊", "周期账单自动生成", "关联小账本·合并行"]),
+    ("呈现系统", ["日历总览·滑动换月", "明细·全时段搜索", "统计饼图·柱状交互", "月⇄年切换·年度总结", "导出CSV·备份JSON"]),
+    ("账目系统", ["主账本 + 小账本", "分组：旅游/线下/其他", "品牌账条·奶茶/游戏", "分类回收站·30 天", "同行人·照片头像"]),
     ("共享系统", ["实时双人时间轴", "本日 / 本周切换", "贴表情·写评论", "共享链接互连", "账号资料条"]),
 ]
 for ci, (name, items) in enumerate(cols):
@@ -92,8 +92,8 @@ label(1290, "中台服务层")
 add(f'<rect x="290" y="1160" width="1290" height="250" rx="18" fill="{BIG}" stroke="{PUR}" stroke-width="2.5"/>')
 add(f'<text x="935" y="1195" font-size="22" fill="{PDARK}" font-weight="700" text-anchor="middle">核心引擎</text>')
 mid = [
-    ("同步引擎", ["LWW 按更新时间合并", "墓碑软删除 · 30 天", "createdAt 元数据保护"]),
-    ("数据模型", ["记录 · 分类 · 账本", "同伴 · 评论 · 资料", "tripId 标签 · linkLid"]),
+    ("同步引擎", ["LWW 按更新时间合并", "墓碑软删除 · 30 天", "月度备份 · 数据归档"]),
+    ("数据模型", ["记录 · 分类 · 账本", "同伴 · 评论 · 周期账单", "tripId · recSrc · linkLid"]),
     ("交互引擎", ["音效 / 震动独立开关", "长按多选 · 滑动换月", "自定义弹窗 · 底部弹层"]),
 ]
 for i, (t, subs) in enumerate(mid):
@@ -109,14 +109,13 @@ label(1560, "数据/资产层")
 add(f'<rect x="290" y="1470" width="1290" height="230" rx="18" fill="{BIG}" stroke="{PUR}" stroke-width="2.5"/>')
 add(f'<text x="935" y="1505" font-size="22" fill="{PDARK}" font-weight="700" text-anchor="middle">数据与资产</text>')
 assets = [
-    ("GitHub 私有 Gist", "账本唯一真源"), ("本机存储", "离线可记账"),
-    ("Cloudflare Pages", "主站点 · App 内核"), ("GitHub Pages", "备用站点"),
-    ("三年历史账单", "4300+ 笔已导入"), ("图标资产", "100 表情 + 4 导航"), ("使用说明", "文档 + 架构图"),
+    ("主 Gist · 账本真源", ""), ("备份 Gist · 月度快照", ""), ("归档 Gist · 冷数据", ""), ("本机存储 · 离线可记", ""),
+    ("Cloudflare Pages", "主站点"), ("GitHub Pages", "备用站点"), ("三年历史账单", "4300+ 笔"), ("图标 · 文档 · 视频", "资产包"),
 ]
 for i, (t, s) in enumerate(assets[:4]):
-    box(330 + i * 320, 1530, 290, 60, t, fs=18)
+    box(330 + i * 320, 1530, 290, 60, t, fs=17)
 for i, (t, s) in enumerate(assets[4:]):
-    box(330 + i * 430, 1610, 400, 60, t, fs=18)
+    box(330 + i * 320, 1610, 290, 60, t, fs=17)
 hdiv(1730)
 
 # L8 基础服务/依赖层
@@ -126,7 +125,7 @@ add(f'<text x="935" y="1795" font-size="22" fill="{PDARK}" font-weight="700" tex
 deps = ["GitHub API", "Capacitor 壳", "Service Worker", "WebAudio · 震动", "Tesseract OCR"]
 for i, t in enumerate(deps):
     box(330 + i * 250, 1830, 230, 70, t, fs=18)
-add(f'<text x="935" y="1955" font-size="15" fill="{GRAY}" text-anchor="middle">记账本 v137 · 家庭账本 + GitHub 私有云同步 + 好友实时共享</text>')
+add(f'<text x="935" y="1955" font-size="15" fill="{GRAY}" text-anchor="middle">记账本 v158 · 家庭账本 + GitHub 私有云同步 + 好友实时共享 + 自动备份归档</text>')
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
        f'font-family="Microsoft YaHei, PingFang SC, sans-serif">\n' + "\n".join(parts) + "\n</svg>")

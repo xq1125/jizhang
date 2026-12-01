@@ -40,31 +40,31 @@
 <rect x="908" y="210" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="984.0" y="247.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">记一笔·两下完成</text>
 <rect x="908" y="298" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="984.0" y="335.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">拍照OCR识别</text>
+<text x="984.0" y="335.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">拍照OCR·批量</text>
 <rect x="908" y="386" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="984.0" y="423.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">四则运算</text>
 <rect x="908" y="474" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="984.0" y="511.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">批量移动删除</text>
+<text x="984.0" y="511.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">周期账单</text>
 <rect x="908" y="562" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="984.0" y="599.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">关联小账本</text>
 <text x="1152" y="192" font-size="17" fill="#6666a8" font-weight="700" text-anchor="middle">呈现系统</text>
 <rect x="1076" y="210" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="1152.0" y="247.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">日历总览</text>
 <rect x="1076" y="298" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="1152.0" y="335.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">明细搜索多选</text>
+<text x="1152.0" y="335.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">全时段搜索</text>
 <rect x="1076" y="386" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="1152.0" y="423.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">统计图表</text>
 <rect x="1076" y="474" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="1152.0" y="511.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">月⇄年·年度总结</text>
 <rect x="1076" y="562" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="1152.0" y="599.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">导出CSV</text>
+<text x="1152.0" y="599.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">导出·备份</text>
 <text x="1320" y="192" font-size="17" fill="#6666a8" font-weight="700" text-anchor="middle">账目系统</text>
 <rect x="1244" y="210" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="1320.0" y="247.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">主+小账本</text>
 <rect x="1244" y="298" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="1320.0" y="335.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">分组管理</text>
 <rect x="1244" y="386" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="1320.0" y="423.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">游戏账条</text>
+<text x="1320.0" y="423.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">品牌账条</text>
 <rect x="1244" y="474" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="1320.0" y="511.0" font-size="13.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">分类回收站</text>
 <rect x="1244" y="562" width="152" height="74" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
@@ -86,12 +86,12 @@
 <text x="1760" y="220" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">同步引擎</text>
 <text x="1760" y="256" font-size="14" fill="#6b7078" text-anchor="middle">LWW 合并</text>
 <text x="1760" y="284" font-size="14" fill="#6b7078" text-anchor="middle">墓碑软删除</text>
-<text x="1760" y="312" font-size="14" fill="#6b7078" text-anchor="middle">元数据保护</text>
+<text x="1760" y="312" font-size="14" fill="#6b7078" text-anchor="middle">备份·归档</text>
 <rect x="1610" y="360" width="300" height="150" rx="12" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
 <text x="1760" y="390" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">数据模型</text>
 <text x="1760" y="426" font-size="14" fill="#6b7078" text-anchor="middle">记录·分类·账本</text>
-<text x="1760" y="454" font-size="14" fill="#6b7078" text-anchor="middle">同伴·评论·资料</text>
-<text x="1760" y="482" font-size="14" fill="#6b7078" text-anchor="middle">tripId·linkLid</text>
+<text x="1760" y="454" font-size="14" fill="#6b7078" text-anchor="middle">同伴·评论·周期</text>
+<text x="1760" y="482" font-size="14" fill="#6b7078" text-anchor="middle">tripId·recSrc</text>
 <rect x="1610" y="530" width="300" height="150" rx="12" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
 <text x="1760" y="560" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">交互引擎</text>
 <text x="1760" y="596" font-size="14" fill="#6b7078" text-anchor="middle">音效·震动开关</text>
@@ -99,20 +99,22 @@
 <text x="1760" y="652" font-size="14" fill="#6b7078" text-anchor="middle">自定义弹窗</text>
 <path d="M 1922 470 l 14 14 l -14 14" stroke="#8888d0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
 <text x="2055.0" y="150" font-size="21" fill="#1b1d21" font-weight="700" text-anchor="middle">数据 · 资产</text>
-<rect x="1940" y="186" width="230" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="2055.0" y="216.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">GitHub 私有 Gist</text>
-<rect x="1940" y="258" width="230" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="2055.0" y="288.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">本机存储</text>
-<rect x="1940" y="330" width="230" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="2055.0" y="360.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">Cloudflare Pages</text>
-<rect x="1940" y="402" width="230" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="2055.0" y="432.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">GitHub Pages</text>
-<rect x="1940" y="474" width="230" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="2055.0" y="504.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">三年历史账单</text>
-<rect x="1940" y="546" width="230" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="2055.0" y="576.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">图标资产</text>
-<rect x="1940" y="618" width="230" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
-<text x="2055.0" y="648.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">使用说明</text>
+<rect x="1940" y="176" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="204.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">主 Gist · 真源</text>
+<rect x="1940" y="242" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="270.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">备份 Gist · 月度</text>
+<rect x="1940" y="308" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="336.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">归档 Gist · 冷数据</text>
+<rect x="1940" y="374" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="402.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">本机存储</text>
+<rect x="1940" y="440" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="468.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">Cloudflare Pages</text>
+<rect x="1940" y="506" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="534.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">GitHub Pages</text>
+<rect x="1940" y="572" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="600.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">三年历史账单</text>
+<rect x="1940" y="638" width="230" height="56" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="2055.0" y="666.0" font-size="14" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">图标·文档·视频</text>
 <path d="M 2182 470 l 14 14 l -14 14" stroke="#8888d0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
 <text x="2285.0" y="150" font-size="21" fill="#1b1d21" font-weight="700" text-anchor="middle">依赖</text>
 <rect x="2200" y="186" width="170" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
@@ -125,5 +127,5 @@
 <text x="2285.0" y="432.0" font-size="13" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">WebAudio·震动</text>
 <rect x="2200" y="474" width="170" height="60" rx="10" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
 <text x="2285.0" y="504.0" font-size="13" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">Tesseract OCR</text>
-<text x="1200" y="880" font-size="14" fill="#6b7078" text-anchor="middle">记账本 v137 · 家庭账本 + GitHub 私有云同步 + 好友实时共享 ｜ 核心用户层 → 场景层 → 渠道层 → 子系统层 → 中台层 → 数据层 → 依赖层</text>
+<text x="1200" y="880" font-size="14" fill="#6b7078" text-anchor="middle">记账本 v158 · 家庭账本 + GitHub 私有云同步 + 好友实时共享 + 自动备份归档 ｜ 核心用户层 → 场景层 → 渠道层 → 子系统层 → 中台层 → 数据层 → 依赖层</text>
 </svg>

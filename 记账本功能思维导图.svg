@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 3646" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 4002" font-family="Microsoft YaHei, PingFang SC, sans-serif">
 <text x="50" y="86" font-size="42" font-weight="800" fill="#1b1d21">记账本 · 功能思维导图</text>
 <rect x="52" y="98" width="210" height="8" rx="4" fill="#8888d0"/>
-<text x="282" y="106" font-size="17" fill="#6b7078">五大模块 → 功能 → 子项 · v137</text>
-<rect x="50" y="500" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
-<text x="170" y="533" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">✏️ 记一笔</text>
+<text x="282" y="106" font-size="17" fill="#6b7078">五大模块 → 功能 → 子项 · v158</text>
+<rect x="50" y="608" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+<text x="170" y="641" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">✏️ 记一笔</text>
 <text x="380" y="215" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">日历总览</text>
 <path d="M 760 177 V 253" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 215 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
@@ -33,9 +33,9 @@
 <text x="790" y="533" font-size="17" fill="#6b7078" dominant-baseline="middle">关联小账本</text>
 <path d="M 760 571 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <text x="790" y="571" font-size="17" fill="#6b7078" dominant-baseline="middle">支出/收入切换</text>
-<text x="380" y="692" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">📷 拍照识别</text>
-<path d="M 760 635 V 749" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 692 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="380" y="711" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">📷 拍照识别</text>
+<path d="M 760 635 V 787" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 711 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 635 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <text x="790" y="635" font-size="17" fill="#6b7078" dominant-baseline="middle">小票/账单截图 OCR</text>
 <path d="M 760 673 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
@@ -44,206 +44,230 @@
 <text x="790" y="711" font-size="17" fill="#6b7078" dominant-baseline="middle">支付宝/微信/淘宝/滴滴</text>
 <path d="M 760 749 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <text x="790" y="749" font-size="17" fill="#6b7078" dominant-baseline="middle">批量逐条连记</text>
-<text x="380" y="851" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">多选批量</text>
-<path d="M 760 813 V 889" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 851 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 813 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="813" font-size="17" fill="#6b7078" dominant-baseline="middle">长按记录进多选</text>
+<path d="M 760 787 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="787" font-size="17" fill="#6b7078" dominant-baseline="middle">开机闲时预载引擎</text>
+<text x="380" y="908" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">🔁 周期账单</text>
+<path d="M 760 851 V 965" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 908 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 851 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="851" font-size="17" fill="#6b7078" dominant-baseline="middle">批量改日期/换账本</text>
+<text x="790" y="851" font-size="17" fill="#6b7078" dominant-baseline="middle">每月固定支出设一次</text>
 <path d="M 760 889 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="889" font-size="17" fill="#6b7078" dominant-baseline="middle">批量删除 + 3秒撤销</text>
-<path d="M 290 533 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 215 V 851" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<text x="790" y="889" font-size="17" fill="#6b7078" dominant-baseline="middle">生成日自动入账</text>
+<path d="M 760 927 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="927" font-size="17" fill="#6b7078" dominant-baseline="middle">历史同额账单自动归队</text>
+<path d="M 760 965 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="965" font-size="17" fill="#6b7078" dominant-baseline="middle">累积笔数金额</text>
+<text x="380" y="1067" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">多选批量</text>
+<path d="M 760 1029 V 1105" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1067 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1029 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1029" font-size="17" fill="#6b7078" dominant-baseline="middle">长按记录进多选</text>
+<path d="M 760 1067 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1067" font-size="17" fill="#6b7078" dominant-baseline="middle">批量改日期/换账本</text>
+<path d="M 760 1105 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1105" font-size="17" fill="#6b7078" dominant-baseline="middle">批量删除 + 3秒撤销</text>
+<path d="M 290 641 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 215 V 1067" stroke="#8888d0" stroke-width="2.5" fill="none"/>
 <path d="M 350 215 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
 <path d="M 350 336 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
 <path d="M 350 495 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 692 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 851 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<rect x="50" y="1181" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
-<text x="170" y="1214" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">📊 统计 · 明细</text>
-<text x="380" y="1042" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">月 ⇄ 年切换</text>
-<path d="M 760 1023 V 1061" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1042 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1023 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1023" font-size="17" fill="#6b7078" dominant-baseline="middle">跟随顶部所选月份</text>
-<path d="M 760 1061 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1061" font-size="17" fill="#6b7078" dominant-baseline="middle">年度总结卡</text>
-<text x="380" y="1144" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">支出分类饼图</text>
-<path d="M 760 1125 V 1163" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1144 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1125 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1125" font-size="17" fill="#6b7078" dominant-baseline="middle">按住色块看金额</text>
-<path d="M 760 1163 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1163" font-size="17" fill="#6b7078" dominant-baseline="middle">点图例→该分类明细</text>
-<text x="380" y="1227" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">收支柱状图</text>
-<path d="M 760 1227 V 1227" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1227 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1227 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1227" font-size="17" fill="#6b7078" dominant-baseline="middle">滑动看每天 / 每月</text>
-<text x="380" y="1348" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">明细列表</text>
-<path d="M 760 1291 V 1405" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1348 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1291 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1291" font-size="17" fill="#6b7078" dominant-baseline="middle">搜索备注/分类/金额</text>
-<path d="M 760 1329 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1329" font-size="17" fill="#6b7078" dominant-baseline="middle">按天分组·点日期头</text>
-<path d="M 760 1367 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1367" font-size="17" fill="#6b7078" dominant-baseline="middle">长按直接删除</text>
-<path d="M 760 1405 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1405" font-size="17" fill="#6b7078" dominant-baseline="middle">🔗 跳转小账本</text>
-<path d="M 290 1214 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1042 V 1348" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1042 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1144 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1227 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1348 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<rect x="50" y="1786" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
-<text x="170" y="1819" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">👥 共享</text>
-<text x="380" y="1577" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">账号资料条</text>
-<path d="M 760 1539 V 1615" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1577 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1539 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1539" font-size="17" fill="#6b7078" dominant-baseline="middle">头像·表情或照片</text>
-<path d="M 760 1577 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1577" font-size="17" fill="#6b7078" dominant-baseline="middle">昵称</text>
-<path d="M 760 1615 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1615" font-size="17" fill="#6b7078" dominant-baseline="middle">个性签名</text>
-<text x="380" y="1698" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">好友连接</text>
-<path d="M 760 1679 V 1717" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1698 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1679 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1679" font-size="17" fill="#6b7078" dominant-baseline="middle">生成共享链接互发</text>
-<path d="M 760 1717 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1717" font-size="17" fill="#6b7078" dominant-baseline="middle">实时读取对方账本</text>
-<text x="380" y="1819" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">中轴时间轴</text>
-<path d="M 760 1781 V 1857" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1819 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1781 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1781" font-size="17" fill="#6b7078" dominant-baseline="middle">本日 / 本周切换</text>
-<path d="M 760 1819 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1819" font-size="17" fill="#6b7078" dominant-baseline="middle">我在左 · TA在右</text>
-<path d="M 760 1857 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1857" font-size="17" fill="#6b7078" dominant-baseline="middle">时刻圆点标签</text>
-<text x="380" y="1959" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">互动</text>
-<path d="M 760 1921 V 1997" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1959 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 1921 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1921" font-size="17" fill="#6b7078" dominant-baseline="middle">长按账单贴表情</text>
-<path d="M 760 1959 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1959" font-size="17" fill="#6b7078" dominant-baseline="middle">写句话评论</text>
+<path d="M 350 711 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 908 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1067 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<rect x="50" y="1397" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+<text x="170" y="1430" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">📊 统计 · 明细</text>
+<text x="380" y="1258" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">月 ⇄ 年切换</text>
+<path d="M 760 1239 V 1277" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1258 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1239 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1239" font-size="17" fill="#6b7078" dominant-baseline="middle">跟随顶部所选月份</text>
+<path d="M 760 1277 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1277" font-size="17" fill="#6b7078" dominant-baseline="middle">年度总结卡</text>
+<text x="380" y="1360" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">支出分类饼图</text>
+<path d="M 760 1341 V 1379" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1360 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1341 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1341" font-size="17" fill="#6b7078" dominant-baseline="middle">按住色块看金额</text>
+<path d="M 760 1379 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1379" font-size="17" fill="#6b7078" dominant-baseline="middle">点图例→该分类明细</text>
+<text x="380" y="1443" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">收支柱状图</text>
+<path d="M 760 1443 V 1443" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1443 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1443 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1443" font-size="17" fill="#6b7078" dominant-baseline="middle">滑动看每天 / 每月</text>
+<text x="380" y="1564" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">明细列表</text>
+<path d="M 760 1507 V 1621" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1564 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1507 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1507" font-size="17" fill="#6b7078" dominant-baseline="middle">搜索·本月/全时段开关</text>
+<path d="M 760 1545 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1545" font-size="17" fill="#6b7078" dominant-baseline="middle">按天分组·点日期头</text>
+<path d="M 760 1583 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1583" font-size="17" fill="#6b7078" dominant-baseline="middle">长按直接删除</text>
+<path d="M 760 1621 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1621" font-size="17" fill="#6b7078" dominant-baseline="middle">🔗 跳转小账本</text>
+<path d="M 290 1430 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1258 V 1564" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1258 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1360 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1443 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1564 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<rect x="50" y="2002" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+<text x="170" y="2035" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">👥 共享</text>
+<text x="380" y="1793" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">账号资料条</text>
+<path d="M 760 1755 V 1831" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1793 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1755 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1755" font-size="17" fill="#6b7078" dominant-baseline="middle">头像·表情或照片</text>
+<path d="M 760 1793 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1793" font-size="17" fill="#6b7078" dominant-baseline="middle">昵称</text>
+<path d="M 760 1831 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1831" font-size="17" fill="#6b7078" dominant-baseline="middle">个性签名</text>
+<text x="380" y="1914" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">好友连接</text>
+<path d="M 760 1895 V 1933" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1914 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 1895 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1895" font-size="17" fill="#6b7078" dominant-baseline="middle">生成共享链接互发</text>
+<path d="M 760 1933 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="1933" font-size="17" fill="#6b7078" dominant-baseline="middle">实时读取对方账本</text>
+<text x="380" y="2035" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">中轴时间轴</text>
+<path d="M 760 1997 V 2073" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2035 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 1997 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="1997" font-size="17" fill="#6b7078" dominant-baseline="middle">长按自己气泡撤掉</text>
-<text x="380" y="2080" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">合计栏</text>
-<path d="M 760 2061 V 2099" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2080 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2061 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2061" font-size="17" fill="#6b7078" dominant-baseline="middle">我 / TA 各自金额</text>
-<path d="M 760 2099 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2099" font-size="17" fill="#6b7078" dominant-baseline="middle">⚙️ 好友设置</text>
-<path d="M 290 1819 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1577 V 2080" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1577 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1698 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1819 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 1959 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2080 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<rect x="50" y="2467" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
-<text x="170" y="2500" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">🧳 账本体系</text>
-<text x="380" y="2252" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">主账本</text>
-<path d="M 760 2233 V 2271" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2252 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2233 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2233" font-size="17" fill="#6b7078" dominant-baseline="middle">按天合并行跳转</text>
-<path d="M 760 2271 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2271" font-size="17" fill="#6b7078" dominant-baseline="middle">关联记录自动汇入</text>
-<text x="380" y="2392" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">分组</text>
-<path d="M 760 2335 V 2449" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2392 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2335 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2335" font-size="17" fill="#6b7078" dominant-baseline="middle">🧳 旅游</text>
-<path d="M 760 2373 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2373" font-size="17" fill="#6b7078" dominant-baseline="middle">🌟 线下</text>
-<path d="M 760 2411 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2411" font-size="17" fill="#6b7078" dominant-baseline="middle">📁 其他</text>
+<text x="790" y="1997" font-size="17" fill="#6b7078" dominant-baseline="middle">本日 / 本周切换</text>
+<path d="M 760 2035 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2035" font-size="17" fill="#6b7078" dominant-baseline="middle">我在左 · TA在右</text>
+<path d="M 760 2073 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2073" font-size="17" fill="#6b7078" dominant-baseline="middle">时刻圆点标签</text>
+<text x="380" y="2175" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">互动</text>
+<path d="M 760 2137 V 2213" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2175 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2137 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2137" font-size="17" fill="#6b7078" dominant-baseline="middle">长按账单贴表情</text>
+<path d="M 760 2175 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2175" font-size="17" fill="#6b7078" dominant-baseline="middle">写句话评论</text>
+<path d="M 760 2213 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2213" font-size="17" fill="#6b7078" dominant-baseline="middle">长按自己气泡撤掉</text>
+<text x="380" y="2296" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">合计栏</text>
+<path d="M 760 2277 V 2315" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2296 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2277 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2277" font-size="17" fill="#6b7078" dominant-baseline="middle">我 / TA 各自金额</text>
+<path d="M 760 2315 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2315" font-size="17" fill="#6b7078" dominant-baseline="middle">⚙️ 好友设置</text>
+<path d="M 290 2035 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1793 V 2296" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1793 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 1914 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2035 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2175 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2296 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<rect x="50" y="2753" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+<text x="170" y="2786" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">🧳 账本体系</text>
+<text x="380" y="2468" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">主账本</text>
+<path d="M 760 2449 V 2487" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2468 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 2449 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2449" font-size="17" fill="#6b7078" dominant-baseline="middle">🎮 游戏</text>
-<text x="380" y="2551" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">小账本</text>
-<path d="M 760 2513 V 2589" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2551 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2513 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2513" font-size="17" fill="#6b7078" dominant-baseline="middle">日历·明细·统计全套</text>
+<text x="790" y="2449" font-size="17" fill="#6b7078" dominant-baseline="middle">按天合并行跳转</text>
+<path d="M 760 2487 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2487" font-size="17" fill="#6b7078" dominant-baseline="middle">关联记录自动汇入</text>
+<text x="380" y="2608" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">分组</text>
+<path d="M 760 2551 V 2665" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2608 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 2551 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2551" font-size="17" fill="#6b7078" dominant-baseline="middle">👥 同行人头像</text>
+<text x="790" y="2551" font-size="17" fill="#6b7078" dominant-baseline="middle">🧳 旅游</text>
 <path d="M 760 2589 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2589" font-size="17" fill="#6b7078" dominant-baseline="middle">长按卡片删除</text>
-<text x="380" y="2710" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">分类管理</text>
-<path d="M 760 2653 V 2767" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2710 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2653 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2653" font-size="17" fill="#6b7078" dominant-baseline="middle">＋新分类·账本式/账条式</text>
-<path d="M 760 2691 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2691" font-size="17" fill="#6b7078" dominant-baseline="middle">改名·换图·排序</text>
+<text x="790" y="2589" font-size="17" fill="#6b7078" dominant-baseline="middle">🌟 线下</text>
+<path d="M 760 2627 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2627" font-size="17" fill="#6b7078" dominant-baseline="middle">📁 其他</text>
+<path d="M 760 2665 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2665" font-size="17" fill="#6b7078" dominant-baseline="middle">🎮 游戏</text>
+<text x="380" y="2767" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">小账本</text>
+<path d="M 760 2729 V 2805" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2767 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 2729 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2729" font-size="17" fill="#6b7078" dominant-baseline="middle">删除分组</text>
+<text x="790" y="2729" font-size="17" fill="#6b7078" dominant-baseline="middle">日历·明细·统计全套</text>
 <path d="M 760 2767 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2767" font-size="17" fill="#6b7078" dominant-baseline="middle">回收站 30 天恢复</text>
-<path d="M 290 2500 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2252 V 2710" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2252 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2392 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2551 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2710 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<rect x="50" y="3167" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
-<text x="170" y="3200" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">⚙️ 设置</text>
-<text x="380" y="2920" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">交互体验</text>
-<path d="M 760 2901 V 2939" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2920 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 2901 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2901" font-size="17" fill="#6b7078" dominant-baseline="middle">音效开关</text>
-<path d="M 760 2939 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="2939" font-size="17" fill="#6b7078" dominant-baseline="middle">震动开关</text>
-<text x="380" y="3041" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">账本管理</text>
-<path d="M 760 3003 V 3079" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3041 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3003 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3003" font-size="17" fill="#6b7078" dominant-baseline="middle">同行人</text>
-<path d="M 760 3041 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3041" font-size="17" fill="#6b7078" dominant-baseline="middle">改名</text>
-<path d="M 760 3079 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3079" font-size="17" fill="#6b7078" dominant-baseline="middle">删除</text>
-<text x="380" y="3181" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">同伴管理</text>
-<path d="M 760 3143 V 3219" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3181 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3143 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3143" font-size="17" fill="#6b7078" dominant-baseline="middle">照片头像</text>
-<path d="M 760 3181 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3181" font-size="17" fill="#6b7078" dominant-baseline="middle">改名</text>
-<path d="M 760 3219 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3219" font-size="17" fill="#6b7078" dominant-baseline="middle">删除</text>
-<text x="380" y="3302" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">导出账单</text>
-<path d="M 760 3283 V 3321" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3302 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3283 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3283" font-size="17" fill="#6b7078" dominant-baseline="middle">选账本+月份</text>
-<path d="M 760 3321 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3321" font-size="17" fill="#6b7078" dominant-baseline="middle">CSV 文档</text>
-<text x="380" y="3442" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">同步与诊断</text>
-<path d="M 760 3385 V 3499" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3442 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<path d="M 760 3385 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3385" font-size="17" fill="#6b7078" dominant-baseline="middle">GitHub Token</text>
-<path d="M 760 3423 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3423" font-size="17" fill="#6b7078" dominant-baseline="middle">立即同步</text>
-<path d="M 760 3461 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3461" font-size="17" fill="#6b7078" dominant-baseline="middle">深度清理检查更新</text>
+<text x="790" y="2767" font-size="17" fill="#6b7078" dominant-baseline="middle">👥 同行人·仅账本式</text>
+<path d="M 760 2805 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2805" font-size="17" fill="#6b7078" dominant-baseline="middle">长按卡片删除</text>
+<text x="380" y="2926" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">品牌账条</text>
+<path d="M 760 2869 V 2983" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2926 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 2869 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2869" font-size="17" fill="#6b7078" dominant-baseline="middle">奶茶按店排行·次数金额</text>
+<path d="M 760 2907 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2907" font-size="17" fill="#6b7078" dominant-baseline="middle">游戏按作品分组</text>
+<path d="M 760 2945 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2945" font-size="17" fill="#6b7078" dominant-baseline="middle">别名自动合并</text>
+<path d="M 760 2983 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="2983" font-size="17" fill="#6b7078" dominant-baseline="middle">点品牌下钻明细</text>
+<text x="380" y="3085" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">分类管理</text>
+<path d="M 760 3047 V 3123" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3085 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3047 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3047" font-size="17" fill="#6b7078" dominant-baseline="middle">＋新分类·账本式/账条式</text>
+<path d="M 760 3085 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3085" font-size="17" fill="#6b7078" dominant-baseline="middle">改名·换图·排序</text>
+<path d="M 760 3123 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3123" font-size="17" fill="#6b7078" dominant-baseline="middle">回收站 30 天恢复</text>
+<path d="M 290 2786 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2468 V 3085" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2468 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2608 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2767 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 2926 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 3085 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<rect x="50" y="3523" width="240" height="66" rx="33" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+<text x="170" y="3556" font-size="25" font-weight="700" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">⚙️ 设置</text>
+<text x="380" y="3276" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">交互体验</text>
+<path d="M 760 3257 V 3295" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3276 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3257 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3257" font-size="17" fill="#6b7078" dominant-baseline="middle">音效开关</text>
+<path d="M 760 3295 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3295" font-size="17" fill="#6b7078" dominant-baseline="middle">震动开关·全局触感</text>
+<text x="380" y="3397" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">备份保险箱</text>
+<path d="M 760 3359 V 3435" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3397 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3359 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3359" font-size="17" fill="#6b7078" dominant-baseline="middle">每月自动云端备份</text>
+<path d="M 760 3397 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3397" font-size="17" fill="#6b7078" dominant-baseline="middle">新备份覆盖上月</text>
+<path d="M 760 3435 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3435" font-size="17" fill="#6b7078" dominant-baseline="middle">导出/导入 JSON 文件</text>
+<text x="380" y="3518" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">数据归档</text>
+<path d="M 760 3499 V 3537" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3518 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
 <path d="M 760 3499 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
-<text x="790" y="3499" font-size="17" fill="#6b7078" dominant-baseline="middle">拍照识别日志</text>
-<path d="M 290 3200 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2920 V 3442" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 2920 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 3041 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 3181 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 3302 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
-<path d="M 350 3442 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<text x="790" y="3499" font-size="17" fill="#6b7078" dominant-baseline="middle">12个月前→归档Gist</text>
+<path d="M 760 3537 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3537" font-size="17" fill="#6b7078" dominant-baseline="middle">载入后搜索/年报仍可用</text>
+<text x="380" y="3639" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">账本与同伴</text>
+<path d="M 760 3601 V 3677" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3639 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3601 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3601" font-size="17" fill="#6b7078" dominant-baseline="middle">账本管理·改名删除</text>
+<path d="M 760 3639 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3639" font-size="17" fill="#6b7078" dominant-baseline="middle">同伴照片头像</text>
+<path d="M 760 3677 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3677" font-size="17" fill="#6b7078" dominant-baseline="middle">分类回收站</text>
+<text x="380" y="3798" font-size="21" font-weight="600" fill="#1b1d21" dominant-baseline="middle">导出与诊断</text>
+<path d="M 760 3741 V 3855" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3798 H 780" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<path d="M 760 3741 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3741" font-size="17" fill="#6b7078" dominant-baseline="middle">CSV 账单</text>
+<path d="M 760 3779 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3779" font-size="17" fill="#6b7078" dominant-baseline="middle">GitHub Token</text>
+<path d="M 760 3817 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3817" font-size="17" fill="#6b7078" dominant-baseline="middle">深度清理检查更新</text>
+<path d="M 760 3855 H 778" stroke="#c9cdd6" stroke-width="2" fill="none"/>
+<text x="790" y="3855" font-size="17" fill="#6b7078" dominant-baseline="middle">拍照识别日志</text>
+<path d="M 290 3556 H 350" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 3276 V 3798" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 3276 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 3397 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 3518 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 3639 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
+<path d="M 350 3798 H 366" stroke="#8888d0" stroke-width="2.5" fill="none"/>
 </svg>
