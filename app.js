@@ -45,16 +45,17 @@ function loadData() {
       ledgers: Array.isArray(d.ledgers) ? d.ledgers : [],
       people: Array.isArray(d.people) ? d.people : [],
       comments: Array.isArray(d.comments) ? d.comments : [],
+      recurring: Array.isArray(d.recurring) ? d.recurring : [],
       profile: d.profile && typeof d.profile === 'object' ? d.profile : {},
     };
-  } catch (e) { return { records: [], categories: [], ledgers: [], people: [], comments: [], profile: {} }; }
+  } catch (e) { return { records: [], categories: [], ledgers: [], people: [], comments: [], recurring: [], profile: {} }; }
 }
 function persist() {
   try {
     localStorage.setItem(LS_DATA, JSON.stringify({
       records: state.allRecords, categories: state.allCategories,
       ledgers: state.allLedgers, people: state.allPeople, comments: state.allComments,
-      profile: state.profile,
+      recurring: state.allRecurring, profile: state.profile,
     }));
     return true;
   } catch (e) {
@@ -108,6 +109,7 @@ const state = {
   period: 'm0',
   catFilter: null,
   search: '',
+  searchAll: false,
   dayIdx: null,
   multiSel: false,
   selected: new Set(),
@@ -116,6 +118,7 @@ const state = {
   allLedgers: [],
   allPeople: [],
   allComments: [],
+  allRecurring: [],
   profile: {},
   records: [],
   categories: [],
@@ -131,6 +134,7 @@ function reload() {
   state.allLedgers = d.ledgers;
   state.allPeople = d.people;
   state.allComments = d.comments;
+  state.allRecurring = d.recurring;
   state.profile = d.profile;
   state.ledgers = state.allLedgers.filter((L) => !L.deleted);
   if (state.ledgerId !== VIRTUAL_GAMES && state.ledgerId !== VIRTUAL_TRAVELS && state.ledgerId !== VIRTUAL_OFFLINE
@@ -258,6 +262,7 @@ async function doSync(kind) {
     state.allLedgers = res.ledgers || [];
     state.allPeople = res.people || [];
     state.allComments = res.comments || [];
+    state.allRecurring = res.recurring || [];
     if (res.profile) state.profile = res.profile;
     persist();
     reload();
@@ -1536,6 +1541,11 @@ function webviewVer() {
   const m = navigator.userAgent.match(/Chrome\/(\d+)/);
   return m ? m[1] : '?';
 }
+function preloadOcr() {
+  const go = () => { getOcrWorker().catch(() => { ocrWorker = null; }); };
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 30000 });
+  else setTimeout(go, 20000);
+}
 function ocrRecord(entry) {
   try {
     const arr = JSON.parse(localStorage.getItem('jz-ocr-log') || '[]');
@@ -2446,6 +2456,8 @@ function bindListExtras(view) {
   if (cc) cc.onclick = () => { state.catFilter = null; render(); };
   const cs = view.querySelector('#clear-search');
   if (cs) cs.onclick = () => { state.search = ''; render(); };
+  const sc = view.querySelector('#lt-scope');
+  if (sc) sc.onclick = () => { state.searchAll = !state.searchAll; sfx('tap'); render(); };
 }
 
 function renderList() {
@@ -2491,13 +2503,23 @@ function renderList() {
   }
   if (state.search && state.search.trim()) {
     const q = state.search.trim().toLowerCase();
+    if (state.searchAll) {
+      if (state.ledgerId === VIRTUAL_GAMES) {
+        recs = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.catId === GAME_CAT_ID);
+        if (state.gameSel) recs = recs.filter((r) => gameOf(r) === state.gameSel);
+      } else {
+        const L = state.allLedgers.find((x) => x.id === state.ledgerId && !x.deleted);
+        recs = L ? recordsOfLedger(L) : state.allRecords.filter((r) => !r.deleted && !r.mirror && (r.ledgerId || 'main') === 'main');
+      }
+    }
     recs = recs.filter((r) => (((r.note || '') + ' ' + r.catName + ' ' + r.date + ' ' + (r.amount / 100)).toLowerCase().includes(q)));
-    filterBar += `<div class="day-filter"><span>🔍 "${esc(state.search.trim())}" 的结果</span><button id="clear-search">清除 ✕</button></div>`;
+    filterBar += `<div class="day-filter"><span>🔍 "${esc(state.search.trim())}"${state.searchAll ? ' · 全时段' : ''} 的结果</span><button id="clear-search">清除 ✕</button></div>`;
   }
   const ms = state.multiSel;
   const tools = `<div class="list-tools">
       <button class="mini" id="lt-back">‹ 返回</button>
       <input class="lt-search" id="lt-search" placeholder="🔍 搜备注/分类/金额/日期" value="${esc(state.search || '')}">
+      <button class="mini ${state.searchAll ? 'scope-on' : ''}" id="lt-scope">${state.searchAll ? '全时段' : '本月'}</button>
       <button class="mini" id="btn-multi">${ms ? '✕ 退出多选' : '☑ 多选'}</button>
       ${ms ? '<span class="lt-hint">勾选后底部改日期/账本</span>' : '<span class="lt-hint">长按记录可多选</span>'}
     </div>`;
@@ -3433,6 +3455,60 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
+/* ---------------- 周期账单 ---------------- */
+function generateRecurring() {
+  const month = todayStr().slice(0, 7);
+  let added = 0;
+  for (const r of state.allRecurring) {
+    if (r.deleted || r.active === false) continue;
+    if (state.allRecords.some((x) => !x.deleted && x.recSrc === r.id && x.date.slice(0, 7) === month)) continue;
+    const day = Math.min(28, Math.max(1, r.day || 1));
+    const date = `${month}-${pad2(day)}`;
+    if (date > todayStr()) continue;
+    state.allRecords.push({
+      id: genId(), ledgerId: r.ledgerId || 'main', recSrc: r.id, type: r.type || 'expense',
+      amount: r.amount, catId: r.catId, catName: r.catName, catIcon: r.catIcon,
+      date, note: r.note || r.name, updatedAt: Date.now(), deleted: false,
+    });
+    added += 1;
+  }
+  if (added) {
+    persist();
+    rebuildMirrors();
+    reload();
+    scheduleSync();
+    toast(`🔁 已自动生成 ${added} 笔周期账单`);
+    sfx('coin');
+  }
+}
+function addRecurring() {
+  askInput('周期账单名称（如：房租、会员、话费）：', '', 12).then((name) => {
+    if (!name || !name.trim()) return;
+    askInput('每月金额（元）：', '', 10).then((amtStr) => {
+      const amt = Number(amtStr);
+      if (!(amt > 0)) { toast('金额无效', true); return; }
+      const opts = state.categories.filter((c) => c.type === 'expense').map((c) => ({ id: c.id, label: c.icon + ' ' + c.name }));
+      openSheet('归入哪个分类', opts, '', (cid) => {
+        openSheet('每月几号自动生成', [1, 5, 10, 15, 25, 28].map((d) => ({ id: String(d), label: `每月 ${d} 号` })), '1', (ds) => {
+          const c = state.categories.find((x) => x.id === cid);
+          if (!c) return;
+          state.allRecurring.push({
+            id: genId(), name: name.trim().slice(0, 12), amount: Math.round(amt * 100),
+            type: 'expense', catId: c.id, catName: c.name, catIcon: c.icon,
+            day: Number(ds), active: true, updatedAt: Date.now(), deleted: false,
+          });
+          persist();
+          scheduleSync();
+          sfx('coin');
+          buzz([15, 30, 25]);
+          toast(`已添加「${name.trim()}」每月 ${ds} 号自动生成`);
+          renderSettings();
+        });
+      });
+    });
+  });
+}
+
 /* ---------------- 备份保险箱 ---------------- */
 async function runCloudBackup(manual) {
   if (!settings.token) { if (manual) toast('先配置 GitHub Token', true); return; }
@@ -3529,7 +3605,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v139 · 2026-12-01';
+const APP_VER = 'v140 · 2026-12-01';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3595,6 +3671,14 @@ function renderSettings() {
     return `<div class="mrow"><span class="mico">📷</span><span class="mname">${tm}<em>${esc(detail)}</em></span></div>`;
   }).join('') || '<div class="dp-empty">还没有识别记录</div>';
   const ocrLogMore = ocrLogArr.length > 3 ? `<button class="legend-more" data-sexpand="ocr">${setExpand.ocr ? '收起 ∧' : '展开其余 ' + (ocrLogArr.length - 3) + ' 条 ∨'}</button>` : '';
+  const recActive = state.allRecurring.filter((r) => !r.deleted);
+  const recRows = recActive.map((r) => `
+    <div class="mrow">
+      <span class="mico">${esc(r.catIcon)}</span>
+      <span class="mname">${esc(r.name)}<em>¥${fmt(r.amount)} · 每月${r.day}号${r.active === false ? ' · 已暂停' : ''}</em></span>
+      <button class="mini" data-rec-toggle="${esc(r.id)}">${r.active === false ? '启用' : '暂停'}</button>
+      <button class="mini danger" data-rec-del="${esc(r.id)}">删除</button>
+    </div>`).join('') || '<div class="dp-empty">还没有周期账单</div>';
   initExportState();
   view.innerHTML = `
     <div class="card card-compact">
@@ -3633,6 +3717,12 @@ function renderSettings() {
       <div class="frow"><span class="fk">到</span><button class="exp-btn" id="exp-to">${esc(mLabel(exportState.to))} ▾</button></div>
       <button class="btn-primary" id="btn-export">导出 CSV 文档</button>
       <div class="set-help">按所选账本和时间范围导出，Excel / WPS 可直接打开；文件会保存到手机或电脑的下载目录。</div>
+    </div>
+    <div class="card">
+      <div class="chart-title">周期账单</div>
+      <div class="set-help">房租、会员、话费这类每月固定支出，设置一次，每到生成日自动记账（随云端同步，两台设备只生成一次）。</div>
+      ${recRows}
+      <button class="mini" id="btn-rec-add" style="margin-top:8px">＋ 新建周期账单</button>
     </div>
     <div class="card">
       <div class="chart-title">备份保险箱</div>
@@ -3814,6 +3904,33 @@ function renderSettings() {
   if (bkCloud) bkCloud.onclick = () => { sfx('tap'); runCloudBackup(true); };
   const rsCloud = view.querySelector('#btn-restore-cloud');
   if (rsCloud) rsCloud.onclick = () => { sfx('tap'); restoreFromCloud(); };
+  const recAdd = view.querySelector('#btn-rec-add');
+  if (recAdd) recAdd.onclick = () => { sfx('tap'); addRecurring(); };
+  view.querySelectorAll('[data-rec-toggle]').forEach((b) => {
+    b.onclick = () => {
+      const r = state.allRecurring.find((x) => x.id === b.dataset.recToggle && !x.deleted);
+      if (!r) return;
+      r.active = r.active === false;
+      r.updatedAt = Date.now();
+      persist();
+      scheduleSync();
+      sfx('tap');
+      renderSettings();
+    };
+  });
+  view.querySelectorAll('[data-rec-del]').forEach((b) => {
+    b.onclick = async () => {
+      const r = state.allRecurring.find((x) => x.id === b.dataset.recDel && !x.deleted);
+      if (!r) return;
+      if (!(await askConfirm(`删除周期账单「${r.name}」？已生成的记录不受影响。`))) return;
+      r.deleted = true;
+      r.updatedAt = Date.now();
+      persist();
+      scheduleSync();
+      sfx('delete');
+      renderSettings();
+    };
+  });
   view.querySelectorAll('[data-crest]').forEach((b) => {
     b.onclick = () => {
       const c = state.allCategories.find((x) => x.id === b.dataset.crest);
@@ -3976,6 +4093,7 @@ window.addEventListener('appinstalled', () => {
     state.allLedgers = d0.ledgers;
     state.allPeople = d0.people;
     state.allComments = d0.comments;
+    state.allRecurring = d0.recurring;
     state.profile = d0.profile;
     const h = location.hash.replace('#', '');
     if (['add', 'list', 'stats', 'share', 'set'].includes(h)) state.tab = h;
@@ -4022,6 +4140,8 @@ window.addEventListener('appinstalled', () => {
     setupBackHandling();
     setupSyncGestures();
     setupHaptics();
+    generateRecurring();
+    preloadOcr();
     if (settings.token && settings.lastBackupMonth !== todayStr().slice(0, 7)) {
       setTimeout(() => runCloudBackup(false), 8000);
     }

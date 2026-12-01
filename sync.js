@@ -108,11 +108,12 @@
       ledgers: local.ledgers || [],
       people: local.people || [],
       comments: local.comments || [],
+      recurring: local.recurring || [],
       profile: local.profile || null,
     };
     if (!gistId) {
       gistId = await createLedger(payload, settings.token);
-      return { gistId, records: payload.records, categories: payload.categories, ledgers: payload.ledgers, people: payload.people, comments: payload.comments, profile: payload.profile, created: true };
+      return { gistId, records: payload.records, categories: payload.categories, ledgers: payload.ledgers, people: payload.people, comments: payload.comments, recurring: payload.recurring, profile: payload.profile, created: true };
     }
     const remote = await readLedger(gistId, settings.token);
     const records = mergeList(local.records, remote.records);
@@ -120,6 +121,7 @@
     const ledgers = mergeList(local.ledgers, remote.ledgers);
     const people = mergeList(local.people, remote.people);
     const comments = mergeList(local.comments, remote.comments);
+    const recurring = mergeList(local.recurring, remote.recurring);
     let profile = local.profile || null;
     if (remote.profile && (!profile || (remote.profile.updatedAt || 0) > (profile.updatedAt || 0))) profile = remote.profile;
     /* 系统示例分类（seed-*）：任何一端删除即永久删除，防止新设备播种后复活 */
@@ -143,9 +145,10 @@
     payload.ledgers = ledgers;
     payload.people = people;
     payload.comments = comments;
+    payload.recurring = recurring;
     payload.profile = profile;
     await writeLedger(gistId, payload, settings.token);
-    return { gistId, records, categories, ledgers, people, comments, profile, created: false };
+    return { gistId, records, categories, ledgers, people, comments, recurring, profile, created: false };
   }
 
   async function readLedgerById(gistId) {
