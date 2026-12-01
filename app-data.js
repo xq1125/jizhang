@@ -199,6 +199,28 @@ async function loadArchive() {
 }
 
 /* ---------------- 周期账单 ---------------- */
+/* 把历史上"同分类+同金额"的旧记录归入周期系列（一次性统一，之后生成不重复） */
+function unifyRecurring() {
+  let changed = 0;
+  for (const r of state.allRecurring) {
+    if (r.deleted || r.merged) continue;
+    for (const rec of state.allRecords) {
+      if (rec.deleted || rec.recSrc) continue;
+      if (rec.catId === r.catId && rec.amount === r.amount && rec.type === (r.type || 'expense')) {
+        rec.recSrc = r.id;
+        rec.updatedAt = Date.now();
+        changed += 1;
+      }
+    }
+    r.merged = true;
+    r.updatedAt = Date.now();
+  }
+  if (changed) {
+    persist();
+    scheduleSync();
+    toast(`🔁 已把 ${changed} 笔历史账单归入周期系列`);
+  }
+}
 function generateRecurring() {
   const month = todayStr().slice(0, 7);
   let added = 0;
@@ -348,7 +370,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v143 · 2026-12-01';
+const APP_VER = 'v144 · 2026-12-01';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -414,14 +436,23 @@ function renderSettings() {
     return `<div class="mrow"><span class="mico">📷</span><span class="mname">${tm}<em>${esc(detail)}</em></span></div>`;
   }).join('') || '<div class="dp-empty">还没有识别记录</div>';
   const ocrLogMore = ocrLogArr.length > 3 ? `<button class="legend-more" data-sexpand="ocr">${setExpand.ocr ? '收起 ∧' : '展开其余 ' + (ocrLogArr.length - 3) + ' 条 ∨'}</button>` : '';
+  const recStats = {};
+  for (const rec of state.allRecords) {
+    if (rec.deleted || !rec.recSrc) continue;
+    const s = recStats[rec.recSrc] || (recStats[rec.recSrc] = { n: 0, amt: 0 });
+    s.n += 1; s.amt += rec.amount;
+  }
   const recActive = state.allRecurring.filter((r) => !r.deleted);
-  const recRows = recActive.map((r) => `
+  const recRows = recActive.map((r) => {
+    const s = recStats[r.id] || { n: 0, amt: 0 };
+    return `
     <div class="mrow">
       <span class="mico">${esc(r.catIcon)}</span>
-      <span class="mname">${esc(r.name)}<em>¥${fmt(r.amount)} · 每月${r.day}号${r.active === false ? ' · 已暂停' : ''}</em></span>
+      <span class="mname">${esc(r.name)}<em>¥${fmt(r.amount)} · 每月${r.day}号${r.active === false ? ' · 已暂停' : ''} · 累积 ${s.n} 笔 ¥${fmt(s.amt)}</em></span>
       <button class="mini" data-rec-toggle="${esc(r.id)}">${r.active === false ? '启用' : '暂停'}</button>
       <button class="mini danger" data-rec-del="${esc(r.id)}">删除</button>
-    </div>`).join('') || '<div class="dp-empty">还没有周期账单</div>';
+    </div>`;
+  }).join('') || '<div class="dp-empty">还没有周期账单</div>';
   initExportState();
   view.innerHTML = `
     <div class="card">

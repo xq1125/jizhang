@@ -190,6 +190,7 @@ window.addEventListener('appinstalled', () => {
     setupSyncGestures();
     setupHaptics();
     generateRecurring();
+    unifyRecurring();
     preloadOcr();
     if (settings.token && settings.lastBackupMonth !== todayStr().slice(0, 7)) {
       setTimeout(() => runCloudBackup(false), 8000);
