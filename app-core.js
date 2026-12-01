@@ -1066,9 +1066,13 @@ function gameCardHtml(g) {
 }
 
 /* ---------------- 通用品牌账条（奶茶等按备注店名分组） ---------------- */
+const NON_BRANDS = ['钟书阁', '通识教育超市', '无印良品', '嘉慧园', '洪都大拇指', '侧门', '请姐姐喝一杯', '椰子水', '一口发'];
 function noteBrand(r) {
   const n = String(r.note || '').trim();
-  if (!n) return '未标注';
+  if (!n) return '其他';
+  for (const nb of NON_BRANDS) {
+    if (n.startsWith(nb)) return '其他';
+  }
   const m = n.match(/^[^\s\-—/（()）,，、+]{1,8}/);
   return m ? m[0] : n.slice(0, 8);
 }
