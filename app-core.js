@@ -254,7 +254,11 @@ async function doSync(kind) {
   syncing = true;
   updateSyncChip();
   try {
-    const local = { records: state.allRecords, categories: state.allCategories, ledgers: state.allLedgers };
+    const local = {
+      records: state.allRecords, categories: state.allCategories, ledgers: state.allLedgers,
+      people: state.allPeople, comments: state.allComments, recurring: state.allRecurring,
+      profile: state.profile,
+    };
     const res = await JZ.syncNow(settings, local);
     settings.gistId = res.gistId;
     settings.lastSync = Date.now();

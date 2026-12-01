@@ -348,7 +348,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v141 · 2026-12-01';
+const APP_VER = 'v142 · 2026-12-01';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -424,6 +424,12 @@ function renderSettings() {
     </div>`).join('') || '<div class="dp-empty">还没有周期账单</div>';
   initExportState();
   view.innerHTML = `
+    <div class="card">
+      <div class="chart-title">周期账单</div>
+      <div class="set-help">房租、会员、话费这类每月固定支出，设置一次，每到生成日自动记账（随云端同步，两台设备只生成一次）。</div>
+      ${recRows}
+      <button class="mini" id="btn-rec-add" style="margin-top:8px">＋ 新建周期账单</button>
+    </div>
     <div class="card card-compact">
       <div class="chart-title">交互体验</div>
       <div class="frow"><span class="fk" style="width:auto;flex:1">音效</span>
@@ -460,12 +466,6 @@ function renderSettings() {
       <div class="frow"><span class="fk">到</span><button class="exp-btn" id="exp-to">${esc(mLabel(exportState.to))} ▾</button></div>
       <button class="btn-primary" id="btn-export">导出 CSV 文档</button>
       <div class="set-help">按所选账本和时间范围导出，Excel / WPS 可直接打开；文件会保存到手机或电脑的下载目录。</div>
-    </div>
-    <div class="card">
-      <div class="chart-title">周期账单</div>
-      <div class="set-help">房租、会员、话费这类每月固定支出，设置一次，每到生成日自动记账（随云端同步，两台设备只生成一次）。</div>
-      ${recRows}
-      <button class="mini" id="btn-rec-add" style="margin-top:8px">＋ 新建周期账单</button>
     </div>
     <div class="card">
       <div class="chart-title">备份保险箱</div>
