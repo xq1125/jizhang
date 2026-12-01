@@ -174,7 +174,45 @@
     return `https://gist.githubusercontent.com/${login}/${gistId}/raw/${GIST_FILE}`;
   }
 
-  const JZ = { syncNow, mergeList, findGist, readLedger, readLedgerById, getLedgerRawUrl, GIST_FILE };
+  const BACKUP_DESC = 'jizhang-ledger-backup';
+  const BACKUP_FILE = 'jizhang-backup.json';
+
+  async function findBackupGist(token) {
+    const list = await gh('/gists?per_page=100', {}, token);
+    const g = (list || []).find((x) => x.description === BACKUP_DESC);
+    return g ? g.id : null;
+  }
+
+  async function writeBackup(token, gistId, json) {
+    let id = gistId || await findBackupGist(token);
+    const files = { [BACKUP_FILE]: { content: json } };
+    if (!id) {
+      const g = await gh('/gists', {
+        method: 'POST',
+        body: JSON.stringify({ description: BACKUP_DESC, public: false, files }),
+      }, token);
+      return g.id;
+    }
+    await gh('/gists/' + id, { method: 'PATCH', body: JSON.stringify({ files }) }, token);
+    return id;
+  }
+
+  async function readBackup(token, gistId) {
+    const id = gistId || await findBackupGist(token);
+    if (!id) return null;
+    const g = await gh('/gists/' + id, {}, token);
+    const f = g.files && g.files[BACKUP_FILE];
+    if (!f) return null;
+    let txt = f.content;
+    if (txt == null || f.truncated) {
+      const raw = await fetch(f.raw_url);
+      if (!raw.ok) throw new Error('读取备份失败');
+      txt = await raw.text();
+    }
+    return JSON.parse(txt);
+  }
+
+  const JZ = { syncNow, mergeList, findGist, readLedger, readLedgerById, getLedgerRawUrl, writeBackup, readBackup, GIST_FILE };
   if (typeof module !== 'undefined' && module.exports) module.exports = JZ;
   else global.JZ = JZ;
 })(typeof window !== 'undefined' ? window : globalThis);

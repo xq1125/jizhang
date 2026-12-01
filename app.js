@@ -77,6 +77,9 @@ function loadSettings() {
   s.friendGistId = s.friendGistId || '';
   s.friendName = s.friendName || '好友';
   s.friendAvatar = s.friendAvatar || '👫';
+  s.backupGistId = s.backupGistId || '';
+  s.lastBackupMonth = s.lastBackupMonth || '';
+  s.backupAt = s.backupAt || 0;
   return s;
 }
 function saveSettings() { localStorage.setItem(LS_SET, JSON.stringify(settings)); }
@@ -3431,6 +3434,45 @@ function exportCsv() {
 }
 
 /* ---------------- 备份保险箱 ---------------- */
+async function runCloudBackup(manual) {
+  if (!settings.token) { if (manual) toast('先配置 GitHub Token', true); return; }
+  try {
+    const data = {
+      app: 'jizhang-backup', version: 1, exportedAt: Date.now(),
+      records: state.allRecords, categories: state.allCategories, ledgers: state.allLedgers,
+      people: state.allPeople, comments: state.allComments, profile: state.profile,
+    };
+    settings.backupGistId = await JZ.writeBackup(settings.token, settings.backupGistId, JSON.stringify(data));
+    settings.lastBackupMonth = todayStr().slice(0, 7);
+    settings.backupAt = Date.now();
+    saveSettings();
+    if (manual) { toast('☁ 云端备份完成'); sfx('sync'); buzz([15, 30, 25]); }
+    else toast('☁ 本月自动云端备份已完成');
+  } catch (e) {
+    if (manual) toast('云端备份失败：' + e.message, true);
+  }
+}
+async function restoreFromCloud() {
+  if (!settings.token) { toast('先配置 GitHub Token', true); return; }
+  toast('读取云端备份…');
+  let data;
+  try { data = await JZ.readBackup(settings.token, settings.backupGistId); }
+  catch (e) { toast('读取备份失败：' + e.message, true); return; }
+  if (!data || data.app !== 'jizhang-backup') { toast('还没有云端备份，先点"立即云端备份"', true); return; }
+  const ok = await askConfirm(`从云端备份恢复（合并模式）\n\n备份时间：${new Date(data.exportedAt).toLocaleString('zh-CN')}\n备份记录：${data.records.length} 条`);
+  if (!ok) return;
+  state.allRecords = JZ.mergeList(state.allRecords, data.records);
+  state.allCategories = JZ.mergeList(state.allCategories, data.categories || []);
+  state.allLedgers = JZ.mergeList(state.allLedgers, data.ledgers || []);
+  state.allPeople = JZ.mergeList(state.allPeople, data.people || []);
+  state.allComments = JZ.mergeList(state.allComments, data.comments || []);
+  if (!persist()) return;
+  rebuildMirrors();
+  reload();
+  scheduleSync();
+  sfx('sync');
+  toast('云端备份已恢复');
+}
 function backupExport() {
   const data = {
     app: 'jizhang-backup', version: 1, exportedAt: Date.now(),
@@ -3487,7 +3529,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v138 · 2026-12-01';
+const APP_VER = 'v139 · 2026-12-01';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3594,10 +3636,15 @@ function renderSettings() {
     </div>
     <div class="card">
       <div class="chart-title">备份保险箱</div>
-      <div class="set-help">把全部账目（含分类/账本/同伴/评论/资料）打包成一个 JSON 文件，存到网盘或微信收藏——就算 GitHub 和 Token 同时没了，一个文件就能满血复活。建议每月导出一次。</div>
+      <div class="set-help">每月首次打开 App 自动把全部数据备份到你的第二个 GitHub 私有仓库（新备份覆盖上月，不占手机空间）。也可手动导出 JSON 文件存网盘双保险。</div>
+      <div class="set-row"><div class="set-k">☁ 云端自动备份</div><div class="set-v">${settings.lastBackupMonth ? settings.backupAt ? new Date(settings.backupAt).toLocaleString('zh-CN', { hour12: false }) : '本月待备份' : '未启用'}</div></div>
       <div style="display:flex;gap:10px;margin-top:4px">
-        <button class="mini" id="btn-backup-export" style="flex:1">📦 导出完整备份</button>
-        <button class="mini" id="btn-backup-import" style="flex:1">📥 从备份恢复</button>
+        <button class="mini" id="btn-backup-cloud" style="flex:1">☁ 立即云端备份</button>
+        <button class="mini" id="btn-restore-cloud" style="flex:1">🔄 从云端恢复</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="mini" id="btn-backup-export" style="flex:1">📦 导出备份文件</button>
+        <button class="mini" id="btn-backup-import" style="flex:1">📥 导入备份文件</button>
       </div>
     </div>
     <div class="card">
@@ -3763,6 +3810,10 @@ function renderSettings() {
   if (bkExp) bkExp.onclick = () => { sfx('tap'); backupExport(); };
   const bkImp = view.querySelector('#btn-backup-import');
   if (bkImp) bkImp.onclick = () => { sfx('tap'); backupImport(); };
+  const bkCloud = view.querySelector('#btn-backup-cloud');
+  if (bkCloud) bkCloud.onclick = () => { sfx('tap'); runCloudBackup(true); };
+  const rsCloud = view.querySelector('#btn-restore-cloud');
+  if (rsCloud) rsCloud.onclick = () => { sfx('tap'); restoreFromCloud(); };
   view.querySelectorAll('[data-crest]').forEach((b) => {
     b.onclick = () => {
       const c = state.allCategories.find((x) => x.id === b.dataset.crest);
@@ -3971,6 +4022,9 @@ window.addEventListener('appinstalled', () => {
     setupBackHandling();
     setupSyncGestures();
     setupHaptics();
+    if (settings.token && settings.lastBackupMonth !== todayStr().slice(0, 7)) {
+      setTimeout(() => runCloudBackup(false), 8000);
+    }
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
       // 部署新版本后自动刷新；首次接管不刷新，避免多余重载
