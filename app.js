@@ -3430,7 +3430,64 @@ function exportCsv() {
   buzz([15, 30, 25]);
 }
 
-const APP_VER = 'v137 · 2026-11-30';
+/* ---------------- 备份保险箱 ---------------- */
+function backupExport() {
+  const data = {
+    app: 'jizhang-backup', version: 1, exportedAt: Date.now(),
+    records: state.allRecords, categories: state.allCategories, ledgers: state.allLedgers,
+    people: state.allPeople, comments: state.allComments, profile: state.profile,
+  };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `记账本备份_${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+  toast(`备份已导出：${state.allRecords.filter((r) => !r.deleted).length} 条有效记录`);
+  sfx('coin');
+  buzz([15, 30, 25]);
+}
+function backupImport() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json';
+  inp.style.position = 'fixed';
+  inp.style.left = '-9999px';
+  document.body.appendChild(inp);
+  inp.onchange = async () => {
+    const file = inp.files && inp.files[0];
+    inp.remove();
+    if (!file) return;
+    let data;
+    try { data = JSON.parse(await file.text()); }
+    catch (e) { toast('文件解析失败，不是有效的备份 JSON', true); sfx('error'); return; }
+    if (!data || data.app !== 'jizhang-backup' || !Array.isArray(data.records)) {
+      toast('这不是记账本的备份文件', true);
+      sfx('error');
+      return;
+    }
+    const ok = await askConfirm(`恢复备份（合并模式，新数据优先）\n\n备份时间：${new Date(data.exportedAt).toLocaleString('zh-CN')}\n备份记录：${data.records.length} 条\n\n当前数据不会被删除，只会被更新和补全。`);
+    if (!ok) return;
+    state.allRecords = JZ.mergeList(state.allRecords, data.records);
+    state.allCategories = JZ.mergeList(state.allCategories, data.categories || []);
+    state.allLedgers = JZ.mergeList(state.allLedgers, data.ledgers || []);
+    state.allPeople = JZ.mergeList(state.allPeople, data.people || []);
+    state.allComments = JZ.mergeList(state.allComments, data.comments || []);
+    if (data.profile && (!state.profile || (data.profile.updatedAt || 0) > (state.profile.updatedAt || 0))) state.profile = data.profile;
+    if (!persist()) return;
+    rebuildMirrors();
+    reload();
+    scheduleSync();
+    sfx('sync');
+    buzz([15, 30, 25]);
+    toast(`恢复完成：${state.allRecords.filter((r) => !r.deleted).length} 条有效记录，已同步云端`);
+  };
+  inp.click();
+}
+
+const APP_VER = 'v138 · 2026-12-01';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -3534,6 +3591,14 @@ function renderSettings() {
       <div class="frow"><span class="fk">到</span><button class="exp-btn" id="exp-to">${esc(mLabel(exportState.to))} ▾</button></div>
       <button class="btn-primary" id="btn-export">导出 CSV 文档</button>
       <div class="set-help">按所选账本和时间范围导出，Excel / WPS 可直接打开；文件会保存到手机或电脑的下载目录。</div>
+    </div>
+    <div class="card">
+      <div class="chart-title">备份保险箱</div>
+      <div class="set-help">把全部账目（含分类/账本/同伴/评论/资料）打包成一个 JSON 文件，存到网盘或微信收藏——就算 GitHub 和 Token 同时没了，一个文件就能满血复活。建议每月导出一次。</div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="mini" id="btn-backup-export" style="flex:1">📦 导出完整备份</button>
+        <button class="mini" id="btn-backup-import" style="flex:1">📥 从备份恢复</button>
+      </div>
     </div>
     <div class="card">
       <div class="chart-title">多设备同步（GitHub 私有账本）</div>
@@ -3694,6 +3759,10 @@ function renderSettings() {
   });
   const ocrTest = view.querySelector('#btn-ocr-test');
   if (ocrTest) ocrTest.onclick = () => { sfx('tap'); testOcrEngine(); };
+  const bkExp = view.querySelector('#btn-backup-export');
+  if (bkExp) bkExp.onclick = () => { sfx('tap'); backupExport(); };
+  const bkImp = view.querySelector('#btn-backup-import');
+  if (bkImp) bkImp.onclick = () => { sfx('tap'); backupImport(); };
   view.querySelectorAll('[data-crest]').forEach((b) => {
     b.onclick = () => {
       const c = state.allCategories.find((x) => x.id === b.dataset.crest);
