@@ -619,6 +619,7 @@ function renderHeader() {
         <button class="seg-opt ${state.statsMode === 'year' ? 'on' : ''}" data-smode="year">年份</button>
       </div>`;
       hw.hidden = false;
+      hw.onclick = null;
       hw.querySelectorAll('[data-smode]').forEach((b) => {
         b.onclick = () => {
           if (state.statsMode === b.dataset.smode) return;
@@ -632,7 +633,7 @@ function renderHeader() {
       });
     } else {
       const curL = state.allLedgers.find((L) => L.id === state.ledgerId && !L.deleted);
-      const isSub = curL && curL.id !== 'main';
+      const isSub = curL && curL.id !== 'main' && whoEnabledFor(curL);
       const ids = isSub ? ledgerWhoIds(curL) : [];
       if (isSub) {
       hw.innerHTML = ids.map((id) => { const p = personById(id); return `<span class="hw-item"><span class="avatar" title="${esc(p.name)}">${avatarInner(p)}</span><span class="hw-name">${esc(p.name)}</span></span>`; }).join('')
@@ -700,7 +701,13 @@ function addNewGroup() {
         .map((c) => ({ id: c.id, label: c.icon + ' ' + c.name }));
       openSheet('汇总主账本的哪个分类？', opts, '', (cid) => { G.catId = cid; finish(); });
     } else {
-      finish();
+      openSheet('这个分类里的小账本要"同行人"功能吗？（像旅游那样标记和谁一起）', [
+        { id: 'yes', label: '👥 要（默认，适合旅行/聚会类）' },
+        { id: 'no', label: '🚫 不要（适合游戏/奶茶类）' },
+      ], 'yes', (wv) => {
+        G.whoOn = wv === 'yes';
+        finish();
+      });
     }
   });
 }
@@ -781,11 +788,14 @@ function offlineGroups() { return ledgerGroups(isOffline); }
 function othersGroups() { return ledgerGroups(isOthers); }
 function groupCardHtml(x) {
   const whoNames = ledgerWhoIds(x.L).map((id) => { const p = personById(id); return p ? p.name : ''; }).filter(Boolean).join('、');
+  const whoBtn = whoEnabledFor(x.L)
+    ? `<button class="who-btn" data-who-for="${esc(x.L.id)}" title="同行人">${whoNames ? '✏️' : '👥+'}</button>`
+    : '';
   return `<div class="rrow" data-gledger="${esc(x.L.id)}">
     <span class="rico">${esc(x.L.icon)}</span>
     <span class="rmid"><div class="rname">${esc(x.L.name)}</div>
       <div class="rnote">${x.n} 笔${whoNames ? ' · 👥 ' + esc(whoNames) : ''}</div></span>
-    <button class="who-btn" data-who-for="${esc(x.L.id)}" title="同行人">${whoNames ? '✏️' : '👥+'}</button>
+    ${whoBtn}
     <button class="row-del" data-gdel="${esc(x.L.id)}" title="删除账本">✕</button>
     <span class="ramt expense">¥${fmt(x.cents)}</span>
   </div>`;
@@ -842,8 +852,15 @@ function avatarInner(p) {
   if (p.avatar && p.avatar.indexOf('data:') === 0) return `<img src="${p.avatar}" alt="">`;
   return esc(p.avatar || '👤');
 }
-function ledgerWhoIds(L) {
-  if (L.whoIds && L.whoIds.length) return L.whoIds.filter((id) => personById(id));
+/* 同行人功能开关：仅账本式分组的子账本与独立小账本启用；主账本/游戏/账条式分组不启用 */
+function whoEnabledFor(L) {
+  if (!L || L.id === 'main' || L.builtin) return false;
+  const gk = L.group;
+  if (!gk || gk === 'travel' || gk === 'offline' || gk === 'others') return true;
+  const G = state.allLedgers.find((x) => x.id === gk && !x.deleted);
+  return G ? G.whoOn !== false : true;
+}
+function ledgerWhoIds(L) {  if (L.whoIds && L.whoIds.length) return L.whoIds.filter((id) => personById(id));
   if (L.who) {
     const ids = [];
     for (const n of L.who.split(/[、,，\s]+/)) {

@@ -370,7 +370,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v145 · 2026-12-01';
+const APP_VER = 'v146 · 2026-12-01';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -383,7 +383,7 @@ function renderSettings() {
     return `<div class="mrow">
       <span class="mico">${esc(L.icon)}</span>
       <span class="mname">${esc(L.name)}<em>${n} 条记录${L.id === 'main' ? ' · 主账本，不可删除' : (isTravel(L) ? ' · 🧳旅游' : (isOffline(L) ? ' · 🌟线下' : (isOthers(L) ? ' · 📁其他' : '')))}${L.who ? ' · 👥' + esc(L.who) : ''}</em></span>
-      ${L.id === 'main' ? '' : `<button class="mini" data-who="${esc(L.id)}">同行人</button><button class="mini" data-ren="${esc(L.id)}">改名</button><button class="mini danger" data-del="${esc(L.id)}">删除</button>`}
+      ${L.id === 'main' ? '' : `${whoEnabledFor(L) ? `<button class="mini" data-who="${esc(L.id)}">同行人</button>` : ''}<button class="mini" data-ren="${esc(L.id)}">改名</button><button class="mini danger" data-del="${esc(L.id)}">删除</button>`}
     </div>`;
   }).join('');
   const ledgerMore = ledgerAll.length > 3 ? `<button class="legend-more" data-sexpand="ledgers">${setExpand.ledgers ? '收起 ∧' : '展开其余 ' + (ledgerAll.length - 3) + ' 个 ∨'}</button>` : '';
