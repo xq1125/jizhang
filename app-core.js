@@ -1067,6 +1067,8 @@ function gameCardHtml(g) {
 
 /* ---------------- 通用品牌账条（奶茶等按备注店名分组） ---------------- */
 const NON_BRANDS = ['钟书阁', '通识教育超市', '无印良品', '嘉慧园', '洪都大拇指', '侧门', '请姐姐喝一杯', '椰子水', '一口发'];
+/* 同一店家的不同写法归一：短名 → 正式名 */
+const BRAND_ALIAS = { '李山山': '李山山茶事' };
 function noteBrand(r) {
   const n = String(r.note || '').trim();
   if (!n) return '其他';
@@ -1074,7 +1076,8 @@ function noteBrand(r) {
     if (n.startsWith(nb)) return '其他';
   }
   const m = n.match(/^[^\s\-—/（()）,，、+]{1,8}/);
-  return m ? m[0] : n.slice(0, 8);
+  const tok = m ? m[0] : n.slice(0, 8);
+  return BRAND_ALIAS[tok] || tok;
 }
 function catGroups(G) {
   const m = new Map();
