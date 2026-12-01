@@ -424,7 +424,7 @@ function renderStats() {
   const expCats = state.ledgerId === VIRTUAL_GAMES
     ? gameGroups().map((g) => ({ name: g.name, icon: '🎮', type: 'expense', amount: g.amount, count: g.count }))
     : grpS && grpS.kind === 'cat'
-      ? s.byCategory.filter((c) => c.type === 'expense')
+      ? catGroups(grpS).map((g) => ({ name: g.name, icon: grpS.icon, type: 'expense', amount: g.amount, count: g.count }))
       : grpS || state.ledgerId === VIRTUAL_TRAVELS || state.ledgerId === VIRTUAL_OFFLINE || state.ledgerId === VIRTUAL_OTHERS
         ? groupsOf(state.ledgerId).map((t) => ({ name: t.L.name, icon: t.L.icon, type: 'expense', amount: t.cents, count: t.n }))
         : s.byCategory.filter((c) => c.type === 'expense');

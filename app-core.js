@@ -1047,4 +1047,29 @@ function gameCardHtml(g) {
     <span class="ramt expense">¥${fmt(g.amount)}</span>
   </div>`;
 }
+
+/* ---------------- 通用品牌账条（奶茶等按备注店名分组） ---------------- */
+function noteBrand(r) {
+  const n = String(r.note || '').trim();
+  if (!n) return '未标注';
+  const m = n.match(/^[^\s\-—/（()）,，、+]{1,8}/);
+  return m ? m[0] : n.slice(0, 8);
+}
+function catGroups(G) {
+  const m = new Map();
+  for (const r of state.allRecords) {
+    if (r.deleted || r.mirror || r.catId !== G.catId || r.type !== 'expense') continue;
+    const key = G.catId === GAME_CAT_ID ? gameOf(r) : noteBrand(r);
+    const e = m.get(key) || { name: key, amount: 0, count: 0 };
+    e.amount += r.amount; e.count += 1; m.set(key, e);
+  }
+  return Array.from(m.values()).sort((a, b) => b.amount - a.amount || b.count - a.count);
+}
+function brandCardHtml(g, icon) {
+  return `<div class="rrow" data-game="${esc(g.name)}">
+    <span class="rico">${esc(icon)}</span>
+    <span class="rmid"><div class="rname">${esc(g.name)}</div><div class="rnote">${g.count} 次</div></span>
+    <span class="ramt expense">¥${fmt(g.amount)}</span>
+  </div>`;
+}
 

@@ -707,23 +707,38 @@ function renderAdd() {
   const grpNow = asGroup(state.ledgerId);
   if (grpNow && grpNow.kind === 'cat') {
     const catName = (state.categories.find((c) => c.id === grpNow.catId) || {}).name || '';
-    const rows = dayRowsHtml(state.records.slice(0, 50), false);
+    if (!state.gameSel) {
+      const gs = catGroups(grpNow);
+      view.innerHTML = `
+        <div class="card">
+          <div class="chart-title">${esc(grpNow.name)}账条 · 主账本「${esc(catName)}」按品牌汇总</div>
+          ${gs.map((g) => brandCardHtml(g, grpNow.icon)).join('') || '<div class="dp-empty">还没有这个分类的支出</div>'}
+          <button class="btn-primary" id="btn-day-add" style="margin:8px 0 2px">✏️ 记一笔（自动归入该分类）</button>
+        </div>`;
+      view.querySelector('#btn-day-add').onclick = () => openForm(null);
+      view.querySelectorAll('[data-game]').forEach((el) => {
+        el.onclick = () => { sfx('tap'); navLedger(state.ledgerId, el.dataset.game); };
+      });
+      return;
+    }
+    const rs = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.catId === grpNow.catId && r.type === 'expense'
+      && (grpNow.catId === GAME_CAT_ID ? gameOf(r) : noteBrand(r)) === state.gameSel);
+    const rows = dayRowsHtml(rs.slice(0, 100), false);
     view.innerHTML = `
       <div class="card">
-        <div class="chart-title">${esc(grpNow.name)}账条 · 主账本「${esc(catName)}」全部支出</div>
-        <button class="btn-primary" id="btn-day-add" style="margin:2px 0 12px">✏️ 记一笔（自动归入该分类）</button>
-        ${rows || '<div class="dp-empty">还没有这个分类的支出</div>'}
+        <div class="chart-title">${esc(grpNow.name)}账条 · ${esc(state.gameSel)}</div>
+        <div class="day-filter"><span>🏷️ ${esc(state.gameSel)}</span><button id="game-back">全部品牌 ✕</button></div>
+        ${rows || '<div class="dp-empty">没有记录</div>'}
       </div>`;
-    view.querySelector('#btn-day-add').onclick = () => openForm(null);
+    view.querySelector('#game-back').onclick = () => navLedger(state.ledgerId, null);
     view.querySelectorAll('.rrow').forEach((el) => {
       if (el.dataset.tripjump) return;
       el.onclick = () => {
         if (lpFired) { lpFired = false; return; }
-        const r = state.records.find((x) => x.id === el.dataset.id);
+        const r = rs.find((x) => x.id === el.dataset.id);
         if (r) openForm(r);
       };
     });
-    bindTripJumps(view);
     return;
   }
   if (grpNow || state.ledgerId === VIRTUAL_TRAVELS || state.ledgerId === VIRTUAL_OFFLINE || state.ledgerId === VIRTUAL_OTHERS) {
