@@ -348,7 +348,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v142 · 2026-12-01';
+const APP_VER = 'v143 · 2026-12-01';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -426,7 +426,6 @@ function renderSettings() {
   view.innerHTML = `
     <div class="card">
       <div class="chart-title">周期账单</div>
-      <div class="set-help">房租、会员、话费这类每月固定支出，设置一次，每到生成日自动记账（随云端同步，两台设备只生成一次）。</div>
       ${recRows}
       <button class="mini" id="btn-rec-add" style="margin-top:8px">＋ 新建周期账单</button>
     </div>
@@ -469,7 +468,6 @@ function renderSettings() {
     </div>
     <div class="card">
       <div class="chart-title">备份保险箱</div>
-      <div class="set-help">每月首次打开 App 自动把全部数据备份到你的第二个 GitHub 私有仓库（新备份覆盖上月，不占手机空间）。也可手动导出 JSON 文件存网盘双保险。</div>
       <div class="set-row"><div class="set-k">☁ 云端自动备份</div><div class="set-v">${settings.lastBackupMonth ? settings.backupAt ? new Date(settings.backupAt).toLocaleString('zh-CN', { hour12: false }) : '本月待备份' : '未启用'}</div></div>
       <div style="display:flex;gap:10px;margin-top:4px">
         <button class="mini" id="btn-backup-cloud" style="flex:1">☁ 立即云端备份</button>
@@ -482,7 +480,6 @@ function renderSettings() {
     </div>
     <div class="card">
       <div class="chart-title">数据归档</div>
-      <div class="set-help">把 12 个月前的记录移到第二个私有 Gist，主账本瘦身、日常同步更快。需要查旧账时点"载入归档"，搜索全时段和年度总结会包含它们。</div>
       <div class="set-row"><div class="set-k">归档状态</div><div class="set-v">${settings.archiveGistId ? `已归档 ${settings.archiveCount} 条${state.archiveRecords.length ? ' · 本次已载入' : ''}` : '未归档'}</div></div>
       <div style="display:flex;gap:10px;margin-top:4px">
         <button class="mini" id="btn-archive-run" style="flex:1">📦 归档12个月前</button>
