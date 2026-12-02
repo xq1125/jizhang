@@ -264,15 +264,27 @@ async function doSync(kind) {
     settings.lastSync = Date.now();
     settings.lastError = '';
     saveSettings();
-    state.allRecords = res.records;
-    state.allCategories = res.categories;
-    state.allLedgers = res.ledgers || [];
-    state.allPeople = res.people || [];
-    state.allComments = res.comments || [];
-    state.allRecurring = res.recurring || [];
-    if (res.profile) state.profile = res.profile;
+    /* 关键：网络等待期间用户可能又记了账——把同步结果与"当前活数据"二次合并，
+       窗口期新增/修改的记录（updatedAt 更新）绝不丢失，并自动补传 */
+    const mRecords = JZ.mergeList(state.allRecords, res.records);
+    const mCats = JZ.mergeList(state.allCategories, res.categories);
+    const mLeds = JZ.mergeList(state.allLedgers, res.ledgers || []);
+    const mPpl = JZ.mergeList(state.allPeople, res.people || []);
+    const mCmt = JZ.mergeList(state.allComments, res.comments || []);
+    const mRec = JZ.mergeList(state.allRecurring, res.recurring || []);
+    const lateData = mRecords.length !== res.records.length || mCats.length !== res.categories.length
+      || mLeds.length !== (res.ledgers || []).length || mPpl.length !== (res.people || []).length
+      || mCmt.length !== (res.comments || []).length || mRec.length !== (res.recurring || []).length;
+    state.allRecords = mRecords;
+    state.allCategories = mCats;
+    state.allLedgers = mLeds;
+    state.allPeople = mPpl;
+    state.allComments = mCmt;
+    state.allRecurring = mRec;
+    if (res.profile && (!state.profile || (res.profile.updatedAt || 0) > (state.profile.updatedAt || 0))) state.profile = res.profile;
     persist();
     reload();
+    if (lateData) scheduleSync(); // 把窗口期新增的数据补传上云
     if (kind === 'manual') { toast(res.created ? '已创建云端账本并同步 ✓' : '同步完成 ✓'); sfx('sync'); buzz(20); }
   } catch (e) {
     settings.lastError = e.message;
