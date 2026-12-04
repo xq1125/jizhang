@@ -13,3 +13,5 @@ import_preview.json
 cf-dist/
 .wrangler/
 tools/buildenv/
+
+tools/real_data.json
