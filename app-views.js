@@ -132,6 +132,24 @@ function renderList() {
     });
     return;
   }
+  /* 全时段开关：整个列表范围扩展到记账的所有时间（含已载入归档） */
+  if (state.searchAll) {
+    if (state.ledgerId === VIRTUAL_GAMES) {
+      recs = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.catId === GAME_CAT_ID);
+    } else {
+      const L = state.allLedgers.find((x) => x.id === state.ledgerId && !x.deleted);
+      recs = L ? recordsOfLedger(L) : state.allRecords.filter((r) => !r.deleted && !r.mirror && (r.ledgerId || 'main') === 'main');
+      if (state.archiveRecords.length) {
+        const ar = state.archiveRecords.filter((r) => !r.deleted && !r.mirror && (
+          state.ledgerId === 'main'
+            ? (r.ledgerId || 'main') === 'main'
+            : ((r.ledgerId || 'main') === state.ledgerId || ((r.ledgerId || 'main') === 'main' && r.tripId === state.ledgerId))
+        ));
+        recs = recs.concat(ar);
+      }
+    }
+    recs = recs.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id.localeCompare(a.id)));
+  }
   if (state.ledgerId === VIRTUAL_GAMES) {
     recs = recs.filter((r) => gameOf(r) === state.gameSel);
     filterBar = `<div class="day-filter"><span>🎮 ${esc(state.gameSel)}</span><button id="game-back">全部游戏 ✕</button></div>`;
@@ -143,28 +161,11 @@ function renderList() {
   if (state.catFilter) {
     const c = state.allCategories.find((x) => x.id === state.catFilter && !x.deleted);
     recs = recs.filter((r) => r.catId === state.catFilter);
-    filterBar = `<div class="day-filter"><span>${c ? esc(c.icon) + ' ' + esc(c.name) : '分类'}${state.ledgerId === 'main' ? ' · ' + monthLabel(state.month) : ''}明细</span>
+    filterBar = `<div class="day-filter"><span>${c ? esc(c.icon) + ' ' + esc(c.name) : '分类'} · ${state.searchAll ? '全部时间' : monthLabel(state.month)}明细</span>
       <button id="clear-cat">全部 ✕</button></div>`;
   }
   if (state.search && state.search.trim()) {
     const q = state.search.trim().toLowerCase();
-    if (state.searchAll) {
-      if (state.ledgerId === VIRTUAL_GAMES) {
-        recs = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.catId === GAME_CAT_ID);
-        if (state.gameSel) recs = recs.filter((r) => gameOf(r) === state.gameSel);
-      } else {
-        const L = state.allLedgers.find((x) => x.id === state.ledgerId && !x.deleted);
-        recs = L ? recordsOfLedger(L) : state.allRecords.filter((r) => !r.deleted && !r.mirror && (r.ledgerId || 'main') === 'main');
-        if (state.archiveRecords.length) {
-          const ar = state.archiveRecords.filter((r) => !r.deleted && !r.mirror && (
-            state.ledgerId === 'main'
-              ? (r.ledgerId || 'main') === 'main'
-              : ((r.ledgerId || 'main') === state.ledgerId || ((r.ledgerId || 'main') === 'main' && r.tripId === state.ledgerId))
-          ));
-          recs = recs.concat(ar);
-        }
-      }
-    }
     recs = recs.filter((r) => (((r.note || '') + ' ' + r.catName + ' ' + r.date + ' ' + (r.amount / 100)).toLowerCase().includes(q)));
     filterBar += `<div class="day-filter"><span>🔍 "${esc(state.search.trim())}"${state.searchAll ? ' · 全时段' : ''} 的结果</span><button id="clear-search">清除 ✕</button></div>`;
   }
@@ -179,7 +180,7 @@ function renderList() {
   if (!recs.length) {
     view.innerHTML = tools + filterBar + `<div class="empty"><span class="big">🗒️</span>${
       state.dayFilter ? '这一天没有记录'
-        : state.ledgerId === 'main' ? monthLabel(state.month) + '还没有记录<br>去「记一笔」开始吧'
+        : state.ledgerId === 'main' ? (state.searchAll ? '全部时间' : monthLabel(state.month)) + '还没有记录<br>去「记一笔」开始吧'
         : '这个账本还没有记录<br>去「记一笔」开始吧'}</div>`;
     bindClearDay(view);
     bindMultiToggle(view);
