@@ -420,6 +420,7 @@ function renderStats() {
   let pFrom = ''; let pTo = '';
   if (main) [pFrom, pTo] = statsPeriodRange();
   const isYear = main && state.statsMode === 'year';
+  const isAll = main && state.statsMode === 'all';
   const s = main ? statsForRange(pFrom, pTo) : state.stats;
   const grpS = asGroup(state.ledgerId);
   const expCats = state.ledgerId === VIRTUAL_GAMES
@@ -478,7 +479,7 @@ function renderStats() {
       </div>
     </div>
     <div class="card">
-      <div class="chart-title">${main ? (isYear ? '月度' : '每日') : '月度'}收支（<span style="color:#e5484d">■ 支出</span> / <span style="color:#30a46c">■ 收入</span>）</div>
+      <div class="chart-title">${main ? (isYear || isAll ? '月度' : '每日') : '月度'}收支（<span style="color:#e5484d">■ 支出</span> / <span style="color:#30a46c">■ 收入</span>）</div>
       <canvas id="bars"></canvas>
     </div>
     ${isYear ? `<div class="card">
@@ -494,10 +495,35 @@ function renderStats() {
         <div><span>最贵的一天</span><b>${s.topDay ? s.topDay.date.slice(5).replace('-', '月') + '日 ¥' + fmt(s.topDay.expense) : '—'}</b></div>
       </div>
     </div>` : ''}
+    ${isAll ? `<div class="card">
+      <div class="chart-title">🗓 记账以来总结${s.byMonth.length ? '（' + s.byMonth[0].month.replace('-', '年') + '月 ~ ' + s.byMonth[s.byMonth.length - 1].month.replace('-', '年') + '月）' : ''}</div>
+      <div class="sum-grid">
+        <div><span>总支出</span><b>¥${fmt(s.expense)}</b></div>
+        <div><span>总收入</span><b>¥${fmt(s.income)}</b></div>
+        <div><span>净结余</span><b>¥${fmt(s.net)}</b></div>
+        <div><span>记账笔数</span><b>${s.count} 笔</b></div>
+        <div><span>覆盖月份</span><b>${s.byMonth.length} 个月</b></div>
+        <div><span>月均支出</span><b>¥${fmt(s.byMonth.length ? Math.round(s.expense / s.byMonth.length) : 0)}</b></div>
+        <div><span>最大分类</span><b>${s.byCategory[0] ? s.byCategory[0].icon + ' ' + s.byCategory[0].name + ' ¥' + fmt(s.byCategory[0].amount) : '—'}</b></div>
+        <div><span>最贵的一天</span><b>${s.topDay ? s.topDay.date.slice(5).replace('-', '月') + '日 ¥' + fmt(s.topDay.expense) : '—'}</b></div>
+      </div>
+      <div class="legend" style="margin-top:6px">${(() => {
+        const ym = {};
+        for (const b of s.byMonth) { const y = b.month.slice(0, 4); ym[y] = (ym[y] || 0) + b.expense; }
+        return Object.keys(ym).sort().map((y) => `<div class="legend-line"><span class="l-name">${y} 年</span><span class="l-val">¥${fmt(ym[y])}</span></div>`).join('');
+      })()}</div>
+    </div>` : ''}
     ${incCats.length ? `<div class="card"><div class="chart-title">收入分类</div><div class="legend">${legend(incCats, s.income, "inc")}</div></div>` : ''}`;
 
   let cols;
-  if (main && isYear) {
+  if (main && isAll) {
+    cols = s.byMonth.map((b) => ({
+      label: b.month.slice(2).replace('-', '/'),
+      tipDate: b.month.replace('-', '年') + '月',
+      exp: b.expense, inc: b.income,
+      tick: b.month.slice(5) === '01' || b.month === s.byMonth[s.byMonth.length - 1].month,
+    }));
+  } else if (main && isYear) {
     const ymap = {};
     for (const b of s.byMonth) ymap[b.month] = b;
     cols = [];

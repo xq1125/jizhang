@@ -540,8 +540,9 @@ function statsForRange(from, to) {
   };
 }
 
-/* 统计页范围：月模式取顶部所选月份，年模式取该月所在年份 */
+/* 统计页范围：月模式取顶部所选月份，年模式取该月所在年份，全部模式覆盖记账以来 */
 function statsPeriodRange() {
+  if (state.statsMode === 'all') return ['2000-01-01', '2099-12-31'];
   if (state.statsMode === 'year') return [`${state.month.slice(0, 4)}-01-01`, `${state.month.slice(0, 4)}-12-31`];
   const y = Number(state.month.slice(0, 4));
   const m = Number(state.month.slice(5, 7));
@@ -604,7 +605,7 @@ function renderHeader() {
   let pFrom = ''; let pTo = '';
   if (statsView) {
     [pFrom, pTo] = statsPeriodRange();
-    $('.hero-k').textContent = state.statsMode === 'year' ? `${state.month.slice(0, 4)}年支出` : `${Number(state.month.slice(5, 7))}月支出`;
+    $('.hero-k').textContent = state.statsMode === 'year' ? `${state.month.slice(0, 4)}年支出` : state.statsMode === 'all' ? '记账以来支出' : `${Number(state.month.slice(5, 7))}月支出`;
   } else {
     $('.hero-k').textContent = main ? '本月支出'
       : (grpH ? grpH.name + '总支出'
@@ -625,10 +626,11 @@ function renderHeader() {
       hw.onclick = null;
       hw.querySelector('#hero-add').onclick = () => { sfx('tap'); buzz(12); openForm(null); };
     } else if (statsView) {
-      hw.innerHTML = `<div class="seg-toggle ${state.statsMode === 'year' ? 'right' : ''}" id="hp-seg">
+      hw.innerHTML = `<div class="seg-toggle seg3 ${state.statsMode === 'year' ? 'right' : state.statsMode === 'all' ? 'right2' : ''}" id="hp-seg">
         <span class="seg-knob"></span>
         <button class="seg-opt ${state.statsMode === 'month' ? 'on' : ''}" data-smode="month">月份</button>
         <button class="seg-opt ${state.statsMode === 'year' ? 'on' : ''}" data-smode="year">年份</button>
+        <button class="seg-opt ${state.statsMode === 'all' ? 'on' : ''}" data-smode="all">全部</button>
       </div>`;
       hw.hidden = false;
       hw.onclick = null;
@@ -640,6 +642,7 @@ function renderHeader() {
           buzz(8);
           const seg = hw.querySelector('#hp-seg');
           seg.classList.toggle('right', state.statsMode === 'year');
+          seg.classList.toggle('right2', state.statsMode === 'all');
           setTimeout(() => render(), 240);
         };
       });

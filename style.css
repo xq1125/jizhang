@@ -637,6 +637,11 @@ canvas { width: 100%; display: block; touch-action: none; }
 }
 .seg-toggle.right .seg-knob { transform: translateX(40px); }
 .seg-opt.on { color: #fff; }
+/* 三档变体（月份/年份/全部）：整体缩小 */
+.seg-toggle.seg3 .seg-opt { width: 34px; font-size: 10.5px; }
+.seg-toggle.seg3 .seg-knob { width: 34px; }
+.seg-toggle.seg3.right .seg-knob { transform: translateX(34px); }
+.seg-toggle.seg3.right2 .seg-knob { transform: translateX(68px); }
 
 /* ---------- 共享中轴线时间轴 ---------- */
 .tl2-row { display: flex; align-items: stretch; }
