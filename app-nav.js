@@ -865,6 +865,21 @@ async function deleteRecordInline(id) {
   });
 }
 
+/* 打开表单时的默认分类：近90天最常用（与网格第一个格子一致） */
+function topFreqCatId(type) {
+  const cut = new Date();
+  cut.setDate(cut.getDate() - 90);
+  const cutStr = `${cut.getFullYear()}-${pad2(cut.getMonth() + 1)}-${pad2(cut.getDate())}`;
+  const freq = {};
+  for (const r of state.allRecords) {
+    if (r.deleted || r.date < cutStr || r.type !== type) continue;
+    freq[r.catId] = (freq[r.catId] || 0) + 1;
+  }
+  const cats = state.categories.filter((c) => c.type === type && c.id !== SYS_HUIZONG.id);
+  if (!cats.length) return null;
+  cats.sort((a, b) => (freq[b.id] || 0) - (freq[a.id] || 0));
+  return cats[0].id;
+}
 function openForm(rec) {
   state.showForm = true;
   catsExpanded = false;
@@ -883,7 +898,7 @@ function openForm(rec) {
     const G = asGroup(state.ledgerId);
     state.form = { type: 'expense', categoryId: G && G.kind === 'cat' ? G.catId : null, amount: '', note: '', date: todayStr(), editingId: null, game: '', link: '', linkable: false };
   } else {
-    state.form = { type: 'expense', categoryId: null, amount: '', note: '', date: state.selDate, editingId: null, game: '', link: '', linkable: state.ledgerId === 'main' };
+    state.form = { type: 'expense', categoryId: topFreqCatId('expense'), amount: '', note: '', date: state.selDate, editingId: null, game: '', link: '', linkable: state.ledgerId === 'main' };
   }
   render();
 }
@@ -985,7 +1000,7 @@ function renderForm(view) {
   const cancelBtn = view.querySelector('#btn-cancel');
   if (cancelBtn) cancelBtn.onclick = () => { state.showForm = false; resetForm(); render(); };
   view.querySelectorAll('.seg button').forEach((b) => {
-    b.onclick = () => { f.type = b.dataset.type; f.categoryId = null; render(); };
+    b.onclick = () => { f.type = b.dataset.type; f.categoryId = topFreqCatId(b.dataset.type); render(); };
   });
   view.querySelectorAll('.cat[data-cat]').forEach((el) => {
     el.onclick = () => { f.categoryId = el.dataset.cat; sfx('tap'); buzz(18); render(); };
