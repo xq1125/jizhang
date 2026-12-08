@@ -21,7 +21,7 @@ function render() {
   const lr = $('#ledger-row');
   if (lr) lr.style.display = bareTab ? 'none' : '';
   const heroEl = document.querySelector('.hero');
-  if (heroEl) heroEl.style.display = bareTab ? 'none' : '';
+  if (heroEl) heroEl.style.display = (bareTab || (state.tab === 'add' && state.showForm)) ? 'none' : '';
   renderHeader();
   renderLedgers();
   document.querySelectorAll('.tab').forEach((t) => {
