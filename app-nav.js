@@ -723,7 +723,7 @@ function renderAdd() {
     }
     const rs = state.allRecords.filter((r) => !r.deleted && !r.mirror && r.catId === grpNow.catId && r.type === 'expense'
       && (grpNow.catId === GAME_CAT_ID ? gameOf(r) : noteBrand(r)) === state.gameSel);
-    const rows = dayRowsHtml(rs.slice(0, 100), false);
+    const rows = dayRowsHtml(rs.slice(0, 100), false, true);
     view.innerHTML = `
       <div class="card">
         <div class="chart-title">${esc(grpNow.name)}账条 · ${esc(state.gameSel)}</div>
@@ -1291,7 +1291,7 @@ async function deleteRecord() {
 }
 
 /* 主账本视图：凡能连到小账本的支出（标签或金额匹配），按"账本+天"合并成一行总和 */
-function dayRowsHtml(list, ms) {
+function dayRowsHtml(list, ms, noteFirst) {
   let html = '';
   const mainView = state.ledgerId === 'main' && !ms;
   const agg = new Map();
@@ -1312,10 +1312,12 @@ function dayRowsHtml(list, ms) {
     const link = findLedgerLink(r);
     const isMirror = !!r.mirror;
     const picked = ms && state.selected.has(r.id);
+    const nm = noteFirst ? (r.note || r.catName) : r.catName;
+    const sub = noteFirst ? dayLabel(r.date) : (r.note ? r.note : '');
     html += `<div class="rrow${picked ? ' picked' : ''}${ms && isMirror ? ' mirror-row' : ''}" data-id="${esc(r.id)}" data-mirror="${isMirror ? '1' : ''}">
       ${ms ? `<span class="selbox">${picked ? '✓' : ''}</span>` : `<span class="rico">${esc(r.catIcon)}</span>`}
-      <span class="rmid"><div class="rname">${esc(r.catName)}</div>
-        ${r.note ? `<div class="rnote">${esc(r.note)}</div>` : ''}</span>
+      <span class="rmid"><div class="rname">${esc(nm)}</div>
+        ${sub ? `<div class="rnote">${esc(sub)}</div>` : ''}</span>
       <span class="ramt ${r.type}">${r.type === 'expense' ? '-' : '+'}¥${fmt(r.amount)}</span>
       ${!ms ? jlinkHtml(link) : ''}
     </div>`;
