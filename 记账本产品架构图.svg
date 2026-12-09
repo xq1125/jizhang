@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 2260" font-family="Microsoft YaHei, PingFang SC, sans-serif">
+<line x1="230" y1="20" x2="230" y2="2240" stroke="#b9bdc5" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="60" font-size="34" fill="#1b1d21" font-weight="800">记账本 · 产品架构图</text>
+<text x="330" y="60" font-size="16" fill="#6b7078">家庭账本 + GitHub 私有云同步 + 好友实时共享 · v166</text>
+<text x="26" y="130" font-size="24" fill="#1b1d21" font-weight="700">产品目标层</text>
+<polygon points="940,88 1650,168 250,168" fill="#e9e8f0" stroke="#8888d0" stroke-width="2.5"/>
+<text x="940" y="132" font-size="22" fill="#6666a8" font-weight="700" text-anchor="middle">记得快 · 自动同步 · 比着省 · 数据主权在自己手里</text>
+<line x1="230" y1="196" x2="1650" y2="196" stroke="#c9cdd6" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="268" font-size="24" fill="#1b1d21" font-weight="700">用户角色层</text>
+<circle cx="380" cy="240" r="17" fill="none" stroke="#1b1d21" stroke-width="4"/>
+<path d="M 353 292 Q 380 256 407 292" fill="none" stroke="#1b1d21" stroke-width="4"/>
+<text x="380" y="318" font-size="17" fill="#1b1d21" text-anchor="middle">我（账本主人）</text>
+<circle cx="710" cy="240" r="17" fill="none" stroke="#6666a8" stroke-width="4"/>
+<path d="M 683 292 Q 710 256 737 292" fill="none" stroke="#6666a8" stroke-width="4"/>
+<text x="710" y="318" font-size="17" fill="#1b1d21" text-anchor="middle">家人（爸妈）</text>
+<circle cx="1040" cy="240" r="17" fill="none" stroke="#8888d0" stroke-width="4"/>
+<path d="M 1013 292 Q 1040 256 1067 292" fill="none" stroke="#8888d0" stroke-width="4"/>
+<text x="1040" y="318" font-size="17" fill="#1b1d21" text-anchor="middle">闺蜜 runrun</text>
+<circle cx="1370" cy="240" r="17" fill="none" stroke="#6b7078" stroke-width="4"/>
+<path d="M 1343 292 Q 1370 256 1397 292" fill="none" stroke="#6b7078" stroke-width="4"/>
+<text x="1370" y="318" font-size="17" fill="#1b1d21" text-anchor="middle">多设备（手机+电脑）</text>
+<line x1="230" y1="346" x2="1650" y2="346" stroke="#c9cdd6" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="398" font-size="24" fill="#1b1d21" font-weight="700">接入渠道层</text>
+<rect x="260" y="372" width="330" height="56" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="425.0" y="400.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">手机 App（APK）</text>
+<rect x="610" y="372" width="330" height="56" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="775.0" y="400.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">电脑网页版</text>
+<rect x="960" y="372" width="330" height="56" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1125.0" y="400.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">PWA 添加到桌面</text>
+<rect x="1310" y="372" width="330" height="56" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1475.0" y="400.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">手机浏览器直开</text>
+<line x1="230" y1="452" x2="1650" y2="452" stroke="#c9cdd6" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="760" font-size="24" fill="#1b1d21" font-weight="700">产品功能层</text>
+<text x="390" y="492" font-size="20" fill="#6666a8" font-weight="700" text-anchor="middle">✏️ 记一笔</text>
+<rect x="258" y="512" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="390.0" y="538.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">日历总览·点天即记</text>
+<rect x="258" y="574" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="390.0" y="600.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">两下完成+悬浮＋</text>
+<rect x="258" y="636" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="390.0" y="662.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">金额算式 50/2→25</text>
+<rect x="258" y="698" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="390.0" y="724.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">默认分类·常用置顶·备注胶囊</text>
+<rect x="258" y="760" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="390.0" y="786.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">拍照OCR·四平台批量</text>
+<rect x="258" y="822" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="390.0" y="848.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">多选批量·撤销</text>
+<text x="675" y="492" font-size="20" fill="#6666a8" font-weight="700" text-anchor="middle">📊 统计·明细</text>
+<rect x="543" y="512" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="675.0" y="538.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">月份/年份/全部三档</text>
+<rect x="543" y="574" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="675.0" y="600.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">饼图按住看金额</text>
+<rect x="543" y="636" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="675.0" y="662.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">柱状滑动看每天</text>
+<rect x="543" y="698" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="675.0" y="724.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">年度总结·记账以来</text>
+<rect x="543" y="760" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="675.0" y="786.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">全时段搜索</text>
+<rect x="543" y="822" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="675.0" y="848.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">图例跳分类明细</text>
+<text x="960" y="492" font-size="20" fill="#6666a8" font-weight="700" text-anchor="middle">🧳 账本体系</text>
+<rect x="828" y="512" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="960.0" y="538.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">主账本+小账本</text>
+<rect x="828" y="574" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="960.0" y="600.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">旅游/线下/其他/游戏</text>
+<rect x="828" y="636" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="960.0" y="662.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">品牌账条·奶茶排行</text>
+<rect x="828" y="698" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="960.0" y="724.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">别名自动归一</text>
+<rect x="828" y="760" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="960.0" y="786.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">分类回收站30天</text>
+<rect x="828" y="822" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="960.0" y="848.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">同行人·照片头像</text>
+<text x="1245" y="492" font-size="20" fill="#6666a8" font-weight="700" text-anchor="middle">👥 好友共享</text>
+<rect x="1113" y="512" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1245.0" y="538.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">实时双人时间轴</text>
+<rect x="1113" y="574" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1245.0" y="600.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">本日/本周切换</text>
+<rect x="1113" y="636" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1245.0" y="662.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">我在左·TA在右</text>
+<rect x="1113" y="698" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1245.0" y="724.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">长按贴表情</text>
+<rect x="1113" y="760" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1245.0" y="786.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">写句话评论</text>
+<rect x="1113" y="822" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1245.0" y="848.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">账号资料条</text>
+<text x="1530" y="492" font-size="20" fill="#6666a8" font-weight="700" text-anchor="middle">⚙️ 系统设置</text>
+<rect x="1398" y="512" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1530.0" y="538.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">音效/震动独立开关</text>
+<rect x="1398" y="574" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1530.0" y="600.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">周期账单自动生成</text>
+<rect x="1398" y="636" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1530.0" y="662.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">备份保险箱·月度云备份</text>
+<rect x="1398" y="698" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1530.0" y="724.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">数据归档·瘦身</text>
+<rect x="1398" y="760" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1530.0" y="786.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">CSV导出</text>
+<rect x="1398" y="822" width="264" height="52" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1530.0" y="848.0" font-size="15" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">同步诊断·识别日志</text>
+<line x1="230" y1="900" x2="1650" y2="900" stroke="#c9cdd6" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="1010" font-size="24" fill="#1b1d21" font-weight="700">平台服务层</text>
+<rect x="250" y="930" width="1400" height="270" rx="16" fill="#f7f7fb" stroke="#8888d0" stroke-width="2.5"/>
+<text x="950" y="966" font-size="21" fill="#6666a8" font-weight="700" text-anchor="middle">核心服务引擎</text>
+<rect x="290" y="990" width="325" height="185" rx="12" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="452" y="1022" font-size="19" fill="#1b1d21" font-weight="700" text-anchor="middle">同步引擎</text>
+<text x="452" y="1058" font-size="14.5" fill="#6b7078" text-anchor="middle">LWW 按更新时间合并</text>
+<text x="452" y="1088" font-size="14.5" fill="#6b7078" text-anchor="middle">墓碑软删除 · 30 天</text>
+<text x="452" y="1118" font-size="14.5" fill="#6b7078" text-anchor="middle">createdAt 元数据保护</text>
+<text x="452" y="1148" font-size="14.5" fill="#6b7078" text-anchor="middle">冲突窗口二次合并</text>
+<rect x="635" y="990" width="325" height="185" rx="12" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="797" y="1022" font-size="19" fill="#1b1d21" font-weight="700" text-anchor="middle">备份归档引擎</text>
+<text x="797" y="1058" font-size="14.5" fill="#6b7078" text-anchor="middle">月度自动云备份</text>
+<text x="797" y="1088" font-size="14.5" fill="#6b7078" text-anchor="middle">新备份覆盖上月</text>
+<text x="797" y="1118" font-size="14.5" fill="#6b7078" text-anchor="middle">12个月前冷归档</text>
+<text x="797" y="1148" font-size="14.5" fill="#6b7078" text-anchor="middle">JSON 导出/导入</text>
+<rect x="980" y="990" width="325" height="185" rx="12" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="1142" y="1022" font-size="19" fill="#1b1d21" font-weight="700" text-anchor="middle">OCR 引擎</text>
+<text x="1142" y="1058" font-size="14.5" fill="#6b7078" text-anchor="middle">Tesseract 离线识别</text>
+<text x="1142" y="1088" font-size="14.5" fill="#6b7078" text-anchor="middle">金额+日期+词条提取</text>
+<text x="1142" y="1118" font-size="14.5" fill="#6b7078" text-anchor="middle">四平台账单格式适配</text>
+<text x="1142" y="1148" font-size="14.5" fill="#6b7078" text-anchor="middle">闲时预载</text>
+<rect x="1325" y="990" width="325" height="185" rx="12" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="1487" y="1022" font-size="19" fill="#1b1d21" font-weight="700" text-anchor="middle">交互引擎</text>
+<text x="1487" y="1058" font-size="14.5" fill="#6b7078" text-anchor="middle">音效/震动反馈体系</text>
+<text x="1487" y="1088" font-size="14.5" fill="#6b7078" text-anchor="middle">长按·滑动·下拉手势</text>
+<text x="1487" y="1118" font-size="14.5" fill="#6b7078" text-anchor="middle">自定义弹窗组件</text>
+<text x="1487" y="1148" font-size="14.5" fill="#6b7078" text-anchor="middle">品牌别名归一</text>
+<line x1="230" y1="1230" x2="1650" y2="1230" stroke="#c9cdd6" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="1330" font-size="24" fill="#1b1d21" font-weight="700">数据资产层</text>
+<rect x="250" y="1260" width="1400" height="250" rx="16" fill="#f7f7fb" stroke="#8888d0" stroke-width="2.5"/>
+<text x="950" y="1296" font-size="21" fill="#6666a8" font-weight="700" text-anchor="middle">数据与资产（三层保险）</text>
+<rect x="290" y="1320" width="430" height="72" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="505" y="1350" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">主 Gist</text>
+<text x="505" y="1374" font-size="14" fill="#6b7078" text-anchor="middle">账本唯一真源</text>
+<rect x="750" y="1320" width="430" height="72" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="965" y="1350" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">备份 Gist</text>
+<text x="965" y="1374" font-size="14" fill="#6b7078" text-anchor="middle">月度快照</text>
+<rect x="1210" y="1320" width="430" height="72" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1425" y="1350" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">归档 Gist</text>
+<text x="1425" y="1374" font-size="14" fill="#6b7078" text-anchor="middle">冷数据</text>
+<rect x="290" y="1410" width="430" height="72" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="505" y="1440" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">本机存储</text>
+<text x="505" y="1464" font-size="14" fill="#6b7078" text-anchor="middle">离线可记账</text>
+<rect x="750" y="1410" width="430" height="72" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="965" y="1440" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">历史账单</text>
+<text x="965" y="1464" font-size="14" fill="#6b7078" text-anchor="middle">4300+ 笔已导入</text>
+<rect x="1210" y="1410" width="430" height="72" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1425" y="1440" font-size="18" fill="#1b1d21" font-weight="700" text-anchor="middle">资产包</text>
+<text x="1425" y="1464" font-size="14" fill="#6b7078" text-anchor="middle">图标·文档·视频</text>
+<line x1="230" y1="1540" x2="1650" y2="1540" stroke="#c9cdd6" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="1640" font-size="24" fill="#1b1d21" font-weight="700">基础设施层</text>
+<rect x="260" y="1615" width="430" height="62" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="475.0" y="1646.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">Cloudflare Pages</text>
+<rect x="720" y="1615" width="430" height="62" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="935.0" y="1646.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">GitHub Pages</text>
+<rect x="1180" y="1615" width="430" height="62" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1395.0" y="1646.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">GitHub API</text>
+<rect x="260" y="1695" width="430" height="62" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="475.0" y="1726.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">Capacitor 壳</text>
+<rect x="720" y="1695" width="430" height="62" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="935.0" y="1726.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">Service Worker</text>
+<rect x="1180" y="1695" width="430" height="62" rx="11" fill="#f2f3f7" stroke="#c9cdd6" stroke-width="2"/>
+<text x="1395.0" y="1726.0" font-size="18" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">Tesseract.js</text>
+<line x1="230" y1="1810" x2="1650" y2="1810" stroke="#c9cdd6" stroke-width="2" stroke-dasharray="6 8"/>
+<text x="26" y="1880" font-size="24" fill="#1b1d21" font-weight="700">核心数据流</text>
+<rect x="260" y="1855" width="214" height="56" rx="11" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="367.0" y="1883.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">手机/电脑记账</text>
+<path d="M 476 1883 l 12 0" stroke="#6666a8" stroke-width="2.5"/><path d="M 486 1877 l 8 6 l -8 6" fill="none" stroke="#6666a8" stroke-width="2.5"/>
+<rect x="492" y="1855" width="214" height="56" rx="11" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="599.0" y="1883.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">localStorage 即时落库</text>
+<path d="M 708 1883 l 12 0" stroke="#6666a8" stroke-width="2.5"/><path d="M 718 1877 l 8 6 l -8 6" fill="none" stroke="#6666a8" stroke-width="2.5"/>
+<rect x="724" y="1855" width="214" height="56" rx="11" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="831.0" y="1883.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">GitHub API 同步</text>
+<path d="M 940 1883 l 12 0" stroke="#6666a8" stroke-width="2.5"/><path d="M 950 1877 l 8 6 l -8 6" fill="none" stroke="#6666a8" stroke-width="2.5"/>
+<rect x="956" y="1855" width="214" height="56" rx="11" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="1063.0" y="1883.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">主 Gist（真源）</text>
+<path d="M 1172 1883 l 12 0" stroke="#6666a8" stroke-width="2.5"/><path d="M 1182 1877 l 8 6 l -8 6" fill="none" stroke="#6666a8" stroke-width="2.5"/>
+<rect x="1188" y="1855" width="214" height="56" rx="11" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="1295.0" y="1883.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">好友 raw 链接互读</text>
+<path d="M 1404 1883 l 12 0" stroke="#6666a8" stroke-width="2.5"/><path d="M 1414 1877 l 8 6 l -8 6" fill="none" stroke="#6666a8" stroke-width="2.5"/>
+<rect x="1420" y="1855" width="214" height="56" rx="11" fill="#e9e8f0" stroke="#8888d0" stroke-width="2"/>
+<text x="1527.0" y="1883.0" font-size="14.5" fill="#1b1d21" text-anchor="middle" dominant-baseline="middle">实时时间轴</text>
+<text x="950" y="1990" font-size="15" fill="#6b7078" text-anchor="middle">断网：本机照常记账，恢复后自动补传 · 换机：填 Token 全量找回 · 灾难：备份 Gist / JSON 文件复活</text>
+<text x="950" y="2050" font-size="16" fill="#1b1d21" font-weight="700" text-anchor="middle">记账本 v166 · 一个不花钱、不广告、数据完全属于自己、还能和闺蜜比着花的家庭记账系统</text>
+</svg>
