@@ -39,7 +39,18 @@ const SCENES = [
     { pre: `navLedger('grp-nc238733'); state.tab='add'; render();`, touchSel: '[data-game]', act: `document.querySelector('[data-game]').click();` },
   ]},
   { id: '11', steps: [
-    { pre: `state.tab='share'; render(); loadShareData && loadShareData();`, touchSel: '[data-smode="week"]', act: `const w=document.querySelector('[data-smode="week"]'); if(w) w.click();` },
+    { pre: `state.tab='share'; render(); loadShareData && loadShareData();`, touchSel: null, act: `` },
+    { pre: `openSheet('给这笔账贴一个', [
+        { id: '😂', label: '😂 笑死' }, { id: '👍', label: '👍 牛啊' }, { id: '❤️', label: '❤️ 喜欢' },
+        { id: '😭', label: '😭 好惨' }, { id: '🔥', label: '🔥 火了' }, { id: '💸', label: '💸 烧钱' },
+        { id: '🤡', label: '🤡 大冤种' }, { id: '__text', label: '✏️ 写句话' },
+      ], '', () => {});`, touchSel: '.sheet-item', act: `const sm=document.querySelector('.sheet-mask'); if(sm) sm.remove(); addShareComment('rv1','😂');` },
+    { pre: `openSheet('给这笔账贴一个', [
+        { id: '😂', label: '😂 笑死' }, { id: '👍', label: '👍 牛啊' }, { id: '❤️', label: '❤️ 喜欢' },
+        { id: '😭', label: '😭 好惨' }, { id: '🔥', label: '🔥 火了' }, { id: '💸', label: '💸 烧钱' },
+        { id: '🤡', label: '🤡 大冤种' }, { id: '__text', label: '✏️ 写句话' },
+      ], '', () => {});`, touchSel: '[data-sid="__text"]', act: `const sm2=document.querySelector('.sheet-mask'); if(sm2) sm2.remove(); askInput('评论这句话：', '', 20).then(() => {});` },
+    { pre: `const inp = document.querySelector('.dlg-card input'); if (inp) inp.value = '乱花钱被我抓到了吧';`, touchSel: '.dlg-card .dlg-ok, .dlg-card button:last-child', act: `const bs=[...document.querySelectorAll('.dlg-card button')]; bs[bs.length-1].click(); addShareComment('rv1','乱花钱被我抓到了吧');` },
   ]},
   { id: '12', steps: [
     { pre: `state.tab='set'; render();`, touchSel: null, act: `` },
@@ -115,7 +126,7 @@ async function main() {
   const manifest = [];
   for (const sc of SCENES) {
     const frames = [];
-    await evalJs(`document.querySelectorAll('.sheet, .sheet-mask, .dlg-mask, .toast, .toast-undo').forEach(e => e.remove()); 'ok'`);
+    await evalJs(`document.querySelectorAll('.sheet, .sheet-mask, .dlg-mask').forEach(e => e.remove()); 'ok'`);
     for (let k = 0; k < sc.steps.length; k++) {
       const st = sc.steps[k];
       await evalJs('(function(){' + st.pre + '})()');
