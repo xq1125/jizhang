@@ -138,6 +138,12 @@ const server = http.createServer((req, res) => {
     await sleep(350);
     const settingsInstall = await evaluate(`document.querySelector('#install-help-settings')?.textContent || ''`);
     check('设置页也显示安装说明', settingsInstall.includes('添加到主屏幕') && settingsInstall.includes('iPhone'), settingsInstall.slice(0, 80));
+    const prefRow = await evaluate(`(()=>{const s=document.querySelector('#sound-toggle')?.getBoundingClientRect();const v=document.querySelector('#vibrate-toggle')?.getBoundingClientRect();return {sameRow:!!s&&!!v&&Math.abs(s.top-v.top)<4,items:document.querySelectorAll('.pref-row .pref-item').length};})()`);
+    check('设置页音效和震动合并到同一行', prefRow.sameRow && prefRow.items === 2, prefRow);
+    await evaluate(`(()=>{state.tab='list';render();return true;})()`);
+    await sleep(300);
+    const listTools = await evaluate(`(()=>{const tools=document.querySelector('.list-tools');const input=document.querySelector('#lt-search');return {hasLongPressHint:tools.textContent.includes('长按记录可多选'),searchWidth:Math.round(input?.getBoundingClientRect().width||0)};})()`);
+    check('明细页去掉长按提示并加长搜索框', !listTools.hasLongPressHint && listTools.searchWidth > 120, listTools);
     await evaluate(`(()=>{document.querySelector('[data-tab="add"]').click();return true;})()`);
     await sleep(250);
     await sleep(2500);

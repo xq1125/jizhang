@@ -175,7 +175,7 @@ function renderList() {
       <input class="lt-search" id="lt-search" placeholder="🔍 搜备注/分类/金额/日期" value="${esc(state.search || '')}">
       <button class="mini ${state.searchAll ? 'scope-on' : ''}" id="lt-scope">${state.searchAll ? '全时段' : '本月'}</button>
       <button class="mini" id="btn-multi">${ms ? '✕ 退出多选' : '☑ 多选'}</button>
-      ${ms ? '<span class="lt-hint">勾选后底部改日期/账本</span>' : '<span class="lt-hint">长按记录可多选</span>'}
+      ${ms ? '<span class="lt-hint">勾选后底部改日期/账本</span>' : ''}
     </div>`;
   if (!recs.length) {
     view.innerHTML = tools + filterBar + `<div class="empty"><span class="big">🗒️</span>${

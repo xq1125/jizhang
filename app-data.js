@@ -375,7 +375,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v171 · 2026-12-29';
+const APP_VER = 'v172 · 2026-12-29';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -469,10 +469,12 @@ function renderSettings() {
     </div>
     <div class="card card-compact">
       <div class="chart-title">交互体验</div>
-      <div class="frow"><span class="fk" style="width:auto;flex:1">音效</span>
-        <button class="mini" id="sound-toggle">${settings.sound ? '已开启' : '已关闭'}</button></div>
-      <div class="frow"><span class="fk" style="width:auto;flex:1">震动</span>
-        <button class="mini" id="vibrate-toggle">${settings.vibrate ? '已开启' : '已关闭'}</button></div>
+      <div class="pref-row">
+        <div class="pref-item"><span class="fk">音效</span>
+          <button class="mini" id="sound-toggle">${settings.sound ? '已开启' : '已关闭'}</button></div>
+        <div class="pref-item"><span class="fk">震动</span>
+          <button class="mini" id="vibrate-toggle">${settings.vibrate ? '已开启' : '已关闭'}</button></div>
+      </div>
     </div>
     <div class="card">
       <div class="chart-title">账本管理</div>
