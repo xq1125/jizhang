@@ -40,21 +40,6 @@ function transitHistoryRows() {
 function transitSettingsHtml() {
   const bal = transitBalance();
   const rows = transitHistoryRows();
-  const expanded = !!setExpand.transit;
-  const shown = expanded ? rows : rows.slice(0, 4);
-  const list = shown.map((t) => `
-    <div class="transit-log ${t.kind}">
-      <span class="transit-log-ico">${t.kind === 'topup' ? '＋' : '🚌'}</span>
-      <span class="transit-log-mid">
-        <b>${t.kind === 'topup' ? '充值' : '乘车扣款'}</b>
-        <em>${esc(t.date)}${t.note ? ' · ' + esc(t.note) : ''}</em>
-      </span>
-      <span class="transit-log-amt ${t.kind}">${t.kind === 'topup' ? '+' : '-'}¥${fmt(t.amount)}</span>
-      <button class="mini transit-log-del" data-transit-del="${esc(t.id)}" data-transit-kind="${t.kind}" title="删除这笔公交卡记录">删除</button>
-    </div>`).join('') || '<div class="dp-empty">还没有公交卡记录</div>';
-  const more = rows.length > 4
-    ? `<button class="legend-more" data-sexpand="transit">${expanded ? '收起 ∧' : '展开全部 ' + rows.length + ' 笔 ∨'}</button>`
-    : '';
   return `<div class="card transit-card" id="transit-card">
     <div class="chart-title">🚌 公交卡</div>
     <div class="transit-balance">
@@ -66,8 +51,10 @@ function transitSettingsHtml() {
       <button class="btn-ghost" id="btn-transit-ride">🚌 乘车扣款</button>
     </div>
     <div class="set-help transit-help">充值只记录在公交卡流水，不计入总账；乘车时再按实际扣款金额计入当天的支出。</div>
-    <div class="transit-log-list">${list}</div>
-    ${more}
+    <button class="transit-history-btn" id="btn-transit-history">
+      <span class="th-left"><b>公交卡流水</b><em>${rows.length ? `共 ${rows.length} 笔` : '暂无记录'}</em></span>
+      <span class="th-right">查看全部 ›</span>
+    </button>
   </div>`;
 }
 
@@ -213,35 +200,82 @@ function bindTransitSettings(view) {
   if (topupBtn) topupBtn.onclick = () => { sfx('tap'); openTransitForm('topup'); };
   const rideBtn = view.querySelector('#btn-transit-ride');
   if (rideBtn) rideBtn.onclick = () => { sfx('tap'); openTransitForm('ride'); };
-  view.querySelectorAll('[data-transit-del]').forEach((b) => {
-    b.onclick = async (e) => {
-      e.stopPropagation();
-      const id = b.dataset.transitDel;
-      const kind = b.dataset.transitKind;
-      const rec = kind === 'topup'
-        ? state.allTransitTopups.find((x) => x.id === id && !x.deleted)
-        : state.allRecords.find((x) => x.id === id && !x.deleted && x.transitCardId === TRANSIT_CARD_ID);
-      if (!rec) return;
-      const msg = kind === 'topup'
-        ? `删除这笔公交卡充值 ¥${fmt(rec.amount)}？\n删除后余额会减少 ¥${fmt(rec.amount)}。`
-        : `删除这笔乘车扣款 ¥${fmt(rec.amount)}？\n删除后余额会增加 ¥${fmt(rec.amount)}，当天的支出合计也会减少。`;
-      if (!(await askConfirm(msg))) return;
-      rec.deleted = true;
-      rec.updatedAt = Date.now();
-      persist();
-      reload();
-      scheduleSync();
-      sfx('delete');
-      buzz([25, 40, 25]);
-      toastUndo('已删除公交卡记录', '撤销', () => {
-        const cur = kind === 'topup'
-          ? state.allTransitTopups.find((x) => x.id === id)
-          : state.allRecords.find((x) => x.id === id);
-        if (cur) { cur.deleted = false; cur.updatedAt = Date.now(); }
-        persist();
-        reload();
-        scheduleSync();
-      });
-    };
+  const historyBtn = view.querySelector('#btn-transit-history');
+  if (historyBtn) historyBtn.onclick = () => { sfx('tap'); openTransitHistory(); };
+}
+
+async function deleteTransitRecord(id, kind, redraw) {
+  const rec = kind === 'topup'
+    ? state.allTransitTopups.find((x) => x.id === id && !x.deleted)
+    : state.allRecords.find((x) => x.id === id && !x.deleted && x.transitCardId === TRANSIT_CARD_ID);
+  if (!rec) return;
+  const msg = kind === 'topup'
+    ? `删除这笔公交卡充值 ¥${fmt(rec.amount)}？\n删除后余额会减少 ¥${fmt(rec.amount)}。`
+    : `删除这笔乘车扣款 ¥${fmt(rec.amount)}？\n删除后余额会增加 ¥${fmt(rec.amount)}，当天的支出合计也会减少。`;
+  if (!(await askConfirm(msg))) return;
+  rec.deleted = true;
+  rec.updatedAt = Date.now();
+  persist();
+  reload();
+  scheduleSync();
+  sfx('delete');
+  buzz([25, 40, 25]);
+  if (redraw) redraw();
+  toastUndo('已删除公交卡记录', '撤销', () => {
+    const cur = kind === 'topup'
+      ? state.allTransitTopups.find((x) => x.id === id)
+      : state.allRecords.find((x) => x.id === id);
+    if (cur) { cur.deleted = false; cur.updatedAt = Date.now(); }
+    persist();
+    reload();
+    scheduleSync();
+    if (redraw) redraw();
   });
+}
+
+function openTransitHistory() {
+  if (document.querySelector('.transit-history-mask')) return;
+  const mask = document.createElement('div');
+  mask.className = 'sheet-mask transit-history-mask';
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet transit-history-sheet';
+  mask.appendChild(sheet);
+  document.body.appendChild(mask);
+  requestAnimationFrame(() => mask.classList.add('show'));
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    mask.classList.remove('show');
+    setTimeout(() => mask.remove(), 200);
+  };
+  document.addEventListener('keydown', onKey);
+  mask.onclick = (e) => { if (e.target === mask) close(); };
+  const draw = () => {
+    const rows = transitHistoryRows();
+    const list = rows.map((t) => `
+      <div class="transit-log ${t.kind}">
+        <span class="transit-log-ico">${t.kind === 'topup' ? '＋' : '🚌'}</span>
+        <span class="transit-log-mid">
+          <b>${t.kind === 'topup' ? '充值' : '乘车扣款'}</b>
+          <em>${esc(t.date)}${t.note ? ' · ' + esc(t.note) : ''}</em>
+        </span>
+        <span class="transit-log-amt ${t.kind}">${t.kind === 'topup' ? '+' : '-'}¥${fmt(t.amount)}</span>
+        <button class="mini transit-log-del" data-transit-del="${esc(t.id)}" data-transit-kind="${t.kind}" title="删除这笔公交卡记录">删除</button>
+      </div>`).join('') || '<div class="dp-empty">还没有公交卡记录</div>';
+    sheet.innerHTML = `
+      <div class="sheet-title">🚌 公交卡流水</div>
+      <div class="transit-history-sum">当前余额 <b>${transitMoney(transitBalance())}</b><span>共 ${rows.length} 笔</span></div>
+      <div class="transit-log-list transit-history-list">${list}</div>
+      <button class="sheet-cancel" id="th-close">关闭</button>`;
+    sheet.querySelector('#th-close').onclick = close;
+    sheet.querySelectorAll('[data-transit-del]').forEach((b) => {
+      b.onclick = async (e) => {
+        e.stopPropagation();
+        await deleteTransitRecord(b.dataset.transitDel, b.dataset.transitKind, () => {
+          if (mask.isConnected) draw();
+        });
+      };
+    });
+  };
+  draw();
 }

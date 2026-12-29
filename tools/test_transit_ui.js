@@ -134,6 +134,8 @@ const server = http.createServer((req, res) => {
 
     await click('[data-tab="set"]');
     await sleep(400);
+    const collapsed = await evaluate(`({rows:document.querySelectorAll('#view .transit-log').length,btn:document.querySelector('#btn-transit-history')?.textContent,card:document.querySelector('#transit-card')?.textContent})`);
+    check('公交卡流水默认完全收起', collapsed.rows === 0 && /共 2 笔/.test(collapsed.btn || '') && collapsed.card.includes('查看全部'), collapsed);
     const shot1 = await screenshot('jizhang-transit-settings.png');
     await click('#btn-transit-ride');
     await sleep(300);
@@ -145,16 +147,24 @@ const server = http.createServer((req, res) => {
     await click('#transit-cancel');
     await sleep(300);
 
+    await click('#btn-transit-history');
+    await sleep(350);
+    const history = await evaluate(`({title:document.querySelector('.transit-history-sheet .sheet-title')?.textContent,count:document.querySelectorAll('.transit-history-list .transit-log').length,sum:document.querySelector('.transit-history-sum')?.textContent})`);
+    check('点击进入可以看到完整公交卡流水', /公交卡流水/.test(history.title || '') && history.count === 2 && /共 2 笔/.test(history.sum || ''), history);
+    const shot3 = await screenshot('jizhang-transit-history.png');
+
     await click('[data-transit-del][data-transit-kind="ride"]');
     await sleep(250);
     await click('.dlg-ok');
     await sleep(700);
-    const afterDelete = await evaluate(`({balance:document.querySelector('#transit-balance')?.textContent,expense:state.stats.expense,rideDeleted:state.allRecords.find(x=>x.transitCardId)?.deleted})`);
-    check('删除乘车记录后余额和当天总账同步恢复', afterDelete.balance === '¥100.00' && afterDelete.expense === 0 && afterDelete.rideDeleted === true, afterDelete);
+    const afterDelete = await evaluate(`({balance:document.querySelector('#transit-balance')?.textContent,expense:state.stats.expense,rideDeleted:state.allRecords.find(x=>x.transitCardId)?.deleted,rows:document.querySelectorAll('.transit-history-list .transit-log').length})`);
+    check('删除乘车记录后余额和当天总账同步恢复', afterDelete.balance === '¥100.00' && afterDelete.expense === 0 && afterDelete.rideDeleted === true && afterDelete.rows === 1, afterDelete);
     await click('.toast-act');
     await sleep(700);
-    const afterUndo = await evaluate(`({balance:document.querySelector('#transit-balance')?.textContent,expense:state.stats.expense,rideDeleted:state.allRecords.find(x=>x.transitCardId)?.deleted})`);
-    check('撤销删除后余额和总账恢复', afterUndo.balance === '¥98.00' && afterUndo.expense === 200 && afterUndo.rideDeleted === false, afterUndo);
+    const afterUndo = await evaluate(`({balance:document.querySelector('#transit-balance')?.textContent,expense:state.stats.expense,rideDeleted:state.allRecords.find(x=>x.transitCardId)?.deleted,rows:document.querySelectorAll('.transit-history-list .transit-log').length})`);
+    check('撤销删除后余额和总账恢复', afterUndo.balance === '¥98.00' && afterUndo.expense === 200 && afterUndo.rideDeleted === false && afterUndo.rows === 2, afterUndo);
+    await click('#th-close');
+    await sleep(300);
 
     await click('[data-tab="add"]');
     await sleep(300);
@@ -167,7 +177,7 @@ const server = http.createServer((req, res) => {
     check('记一笔支持 0 元和结果为 0 的算式', zero.amount === 0 && zero.calc === 0 && zero.transitZero === 0 && zero.expense === 200, zero);
 
     check('浏览器无脚本报错', errors.length === 0, errors);
-    console.log('SCREENSHOTS', shot1, shot2);
+    console.log('SCREENSHOTS', shot1, shot2, shot3);
     console.log('RESULT', fails.length ? 'FAILED: ' + fails.join(', ') : 'OK');
     if (fails.length) process.exitCode = 1;
   } catch (e) {

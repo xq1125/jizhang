@@ -175,6 +175,15 @@ const server = http.createServer((req, res) => {
     const cachedReady = await reload();
     serverDelay = 0;
     check('二次打开走缓存，不等网络', cachedReady > 0 && cachedReady < 1200, { ms: cachedReady });
+
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(()=>{const orig=window.matchMedia.bind(window);window.matchMedia=(q)=>String(q).includes('display-mode: standalone')?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:orig(q);})();`,
+    });
+    const standaloneReady = await reload();
+    await evaluate(`(()=>{document.querySelector('[data-tab="set"]').click();return true;})()`);
+    await sleep(350);
+    const standalone = await evaluate(`({ready:${standaloneReady > 0},bannerHidden:document.querySelector('#install-banner').hidden,installText:document.querySelector('#view').textContent.includes('安装到手机桌面'),transit:!!document.querySelector('#transit-card')})`);
+    check('安装成 App 后隐藏安装提示', standalone.ready && standalone.bannerHidden && standalone.installText === false && standalone.transit, standalone);
     check('浏览器无脚本报错', errors.length === 0, errors);
     console.log('RESULT', fails.length ? 'FAILED: ' + fails.join(', ') : 'OK');
     if (fails.length) process.exitCode = 1;

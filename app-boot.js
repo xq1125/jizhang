@@ -176,10 +176,7 @@ function renderInstallBanner() {
 }
 
 function installSettingsHtml() {
-  if (isStandalone) {
-    return `<div class="card"><div class="chart-title">📲 安装到手机桌面</div>
-      <div class="set-help">已安装，正在以 App 方式运行。</div></div>`;
-  }
+  if (isStandalone) return '';
   return `<div class="card"><div class="chart-title">📲 安装到手机桌面</div>
     <div class="set-help">像 App 一样从桌面打开，断网也能记账。</div>
     ${deferredPrompt ? '<button class="btn-primary" id="btn-install-now">安装 App</button>' : ''}
