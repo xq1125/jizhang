@@ -1,5 +1,5 @@
 /* 记账本 Service Worker —— 缓存应用外壳，离线可用；GitHub API 不拦截 */
-const VERSION = 'jizhang-v167';
+const VERSION = 'jizhang-v168';
 const SHELL = [
   './',
   './index.html',
@@ -18,7 +18,9 @@ const SHELL = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(VERSION)
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -34,13 +36,24 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // GitHub API 等跨域请求直接放行
   if (url.pathname.indexOf('/vendor/') >= 0) return; // OCR worker/wasm/语言包直连，不拦截不缓存
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(e.request, copy)).catch(() => {});
+  const key = new Request(url.origin + url.pathname);
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const cached = await cache.match(key);
+    const network = fetch(e.request)
+      .then(async (res) => {
+        if (res && res.ok) {
+          try { await cache.put(key, res.clone()); } catch (err) { /* 缓存失败不影响当前请求 */ }
+        }
         return res;
       })
-      .catch(() => caches.match(e.request).then((hit) => hit || Response.error()))
-  );
+      .catch(() => null);
+    if (cached) {
+      // 缓存优先：先秒开，再在后台更新；部署新版本时由新 SW 接管并刷新
+      e.waitUntil(network.then(() => {}).catch(() => {}));
+      return cached;
+    }
+    const fresh = await network;
+    return fresh || Response.error();
+  })());
 });

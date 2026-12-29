@@ -154,8 +154,11 @@ window.addEventListener('appinstalled', () => {
     if (mp && /^\d{4}-\d{2}$/.test(mp)) state.month = mp;
     const dp = qs.get('d');
     if (dp && /^\d{4}-\d{2}-\d{2}$/.test(dp)) { state.selDate = dp; state.month = dp.slice(0, 7); }
-    if (settings.token) {
-      // 已配置同步：先拉云端账本，避免把示例分类播种进已有数据（防止复活）
+    /* 已配置同步的日常打开：本机已有分类和账本时先用本地缓存秒开，再把云端同步放到后台。
+       只有首次在新设备打开（本机还没有账本骨架）才等一次同步，避免把示例分类播种进已有数据。 */
+    const canBootFromCache = d0.categories.length > 0 && d0.ledgers.length > 0;
+    const waitForBootSync = !!settings.token && !canBootFromCache;
+    if (waitForBootSync) {
       await doSync('boot');
     }
     let dirty = false;
@@ -192,7 +195,10 @@ window.addEventListener('appinstalled', () => {
     setupHaptics();
     generateRecurring();
     unifyRecurring();
-    preloadOcr();
+    if (settings.token && !waitForBootSync) {
+      // 不阻塞首屏：后台拉取云端，拿到新数据后 doSync 会自行 reload 刷新界面
+      setTimeout(() => { if (!syncing) doSync('boot'); }, 0);
+    }
     if (settings.token && settings.lastBackupMonth !== todayStr().slice(0, 7)) {
       setTimeout(() => runCloudBackup(false), 8000);
     }

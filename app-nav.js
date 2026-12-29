@@ -499,11 +499,6 @@ function webviewVer() {
   const m = navigator.userAgent.match(/Chrome\/(\d+)/);
   return m ? m[1] : '?';
 }
-function preloadOcr() {
-  const go = () => { getOcrWorker().catch(() => { ocrWorker = null; }); };
-  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 30000 });
-  else setTimeout(go, 20000);
-}
 function ocrRecord(entry) {
   try {
     const arr = JSON.parse(localStorage.getItem('jz-ocr-log') || '[]');
@@ -1342,4 +1337,4 @@ function bindTripJumps(view) {
     el.onclick = () => { sfx('tap'); jumpToLedger(el.dataset.tripjump, el.dataset.tripdate); };
   });
 }
-
+
