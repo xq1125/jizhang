@@ -157,6 +157,7 @@ main { flex: 1; padding: 12px 18px calc(var(--tabbar-h) + 22px + env(safe-area-i
   margin: 10px 18px 0; padding: 10px 12px;
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
 }
+.install-banner[hidden] { display: none; }
 .ib-ico { font-size: 20px; flex: none; }
 .ib-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .ib-txt b { font-size: 13px; }

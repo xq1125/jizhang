@@ -375,7 +375,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v169 · 2026-12-29';
+const APP_VER = 'v170 · 2026-12-29';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -460,6 +460,7 @@ function renderSettings() {
   }).join('') || '<div class="dp-empty">还没有周期账单</div>';
   initExportState();
   view.innerHTML = `
+    ${installSettingsHtml()}
     ${transitSettingsHtml()}
     <div class="card">
       <div class="chart-title">周期账单</div>
@@ -607,13 +608,7 @@ function renderSettings() {
   const shrImport = view.querySelector('#shr-import');
   if (shrImport) shrImport.onclick = () => importShare(view);
   const inst = view.querySelector('#btn-install-now');
-  if (inst) inst.onclick = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    try { await deferredPrompt.userChoice; } catch (e) { /* ignore */ }
-    deferredPrompt = null;
-    render();
-  };
+  if (inst) inst.onclick = () => { sfx('tap'); promptInstallApp(); };
   const snd = view.querySelector('#sound-toggle');
   if (snd) snd.onclick = () => {
     settings.sound = !settings.sound;

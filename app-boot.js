@@ -13,6 +13,7 @@ function renderAcctBar() {
 }
 function render() {
   renderAcctBar();
+  renderInstallBanner();
   const bareTab = state.tab === 'share' || state.tab === 'set';
   const mainEl = $('#view');
   if (mainEl) mainEl.classList.toggle('share-mode', state.tab === 'share');
@@ -121,14 +122,79 @@ const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: sta
   || window.navigator.standalone === true
   || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
+function installHelpHtml() {
+  return `安卓 Chrome：点右上角 ⋮ → “安装应用”或“添加到主屏幕”。<br>
+    iPhone Safari：点底部“分享” → “添加到主屏幕”。<br>
+    微信/QQ 里打开：先点右上角“…” → “在浏览器打开”，再按上面操作。`;
+}
+
+function promptInstallApp() {
+  if (isStandalone) { toast('已经安装到手机桌面了'); return; }
+  if (deferredPrompt) {
+    const p = deferredPrompt;
+    deferredPrompt = null;
+    try {
+      const promptResult = p.prompt();
+      if (promptResult && typeof promptResult.catch === 'function') {
+        promptResult.catch(showInstallFallback);
+      }
+      if (p.userChoice && typeof p.userChoice.then === 'function') {
+        p.userChoice.then((r) => { if (r && r.outcome === 'accepted') toast('已开始安装 ✓'); })
+          .catch(() => { /* 用户关闭安装弹窗，不报错 */ });
+      }
+    } catch (e) { showInstallFallback(); }
+    return;
+  }
+  const help = document.querySelector('#ib-help') || document.querySelector('#install-help-settings');
+  if (help) help.hidden = !help.hidden;
+}
+
+function showInstallFallback() {
+  if (state.tab === 'set') render(); else renderInstallBanner();
+  const help = document.querySelector('#ib-help') || document.querySelector('#install-help-settings');
+  if (help) help.hidden = false;
+}
+
+function renderInstallBanner() {
+  const banner = $('#install-banner');
+  if (!banner) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('jz-install-dismissed') === '1'; } catch (e) { /* ignore */ }
+  if (isStandalone || dismissed || state.tab === 'set') { banner.hidden = true; return; }
+  banner.hidden = false;
+  banner.innerHTML = `<span class="ib-ico">📲</span>
+    <span class="ib-txt"><b>安装记账本到手机桌面</b><em>像 App 一样打开，断网也能记账</em></span>
+    <button class="ib-btn" id="ib-install">${deferredPrompt ? '安装 App' : '怎么安装'}</button>
+    <button class="ib-x" id="ib-close" aria-label="关闭安装提示">✕</button>
+    <div class="ib-help" id="ib-help" hidden>${installHelpHtml()}</div>`;
+  banner.querySelector('#ib-install').onclick = () => { sfx('tap'); promptInstallApp(); };
+  banner.querySelector('#ib-close').onclick = () => {
+    try { localStorage.setItem('jz-install-dismissed', '1'); } catch (e) { /* ignore */ }
+    banner.hidden = true;
+    sfx('tap');
+  };
+}
+
+function installSettingsHtml() {
+  if (isStandalone) {
+    return `<div class="card"><div class="chart-title">📲 安装到手机桌面</div>
+      <div class="set-help">已安装，正在以 App 方式运行。</div></div>`;
+  }
+  return `<div class="card"><div class="chart-title">📲 安装到手机桌面</div>
+    <div class="set-help">像 App 一样从桌面打开，断网也能记账。</div>
+    ${deferredPrompt ? '<button class="btn-primary" id="btn-install-now">安装 App</button>' : ''}
+    <div class="set-help" id="install-help-settings">${installHelpHtml()}</div>
+  </div>`;
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  if (state.tab === 'set') render();
+  if (state.tab === 'set') render(); else renderInstallBanner();
 });
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
-  if (state.tab === 'set') render();
+  if (state.tab === 'set') render(); else renderInstallBanner();
 });
 
 /* ---------------- 启动 ---------------- */
