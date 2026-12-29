@@ -46,16 +46,17 @@ function loadData() {
       people: Array.isArray(d.people) ? d.people : [],
       comments: Array.isArray(d.comments) ? d.comments : [],
       recurring: Array.isArray(d.recurring) ? d.recurring : [],
+      transitTopups: Array.isArray(d.transitTopups) ? d.transitTopups : [],
       profile: d.profile && typeof d.profile === 'object' ? d.profile : {},
     };
-  } catch (e) { return { records: [], categories: [], ledgers: [], people: [], comments: [], recurring: [], profile: {} }; }
+  } catch (e) { return { records: [], categories: [], ledgers: [], people: [], comments: [], recurring: [], transitTopups: [], profile: {} }; }
 }
 function persist() {
   try {
     localStorage.setItem(LS_DATA, JSON.stringify({
       records: state.allRecords, categories: state.allCategories,
       ledgers: state.allLedgers, people: state.allPeople, comments: state.allComments,
-      recurring: state.allRecurring, profile: state.profile,
+      recurring: state.allRecurring, transitTopups: state.allTransitTopups, profile: state.profile,
     }));
     return true;
   } catch (e) {
@@ -121,6 +122,7 @@ const state = {
   allPeople: [],
   allComments: [],
   allRecurring: [],
+  allTransitTopups: [],
   archiveRecords: [],
   profile: {},
   records: [],
@@ -138,6 +140,7 @@ function reload() {
   state.allPeople = d.people;
   state.allComments = d.comments;
   state.allRecurring = d.recurring;
+  state.allTransitTopups = d.transitTopups;
   state.profile = d.profile;
   state.ledgers = state.allLedgers.filter((L) => !L.deleted);
   if (state.ledgerId !== VIRTUAL_GAMES && state.ledgerId !== VIRTUAL_TRAVELS && state.ledgerId !== VIRTUAL_OFFLINE
@@ -257,7 +260,7 @@ async function doSync(kind) {
     const local = {
       records: state.allRecords, categories: state.allCategories, ledgers: state.allLedgers,
       people: state.allPeople, comments: state.allComments, recurring: state.allRecurring,
-      profile: state.profile,
+      transitTopups: state.allTransitTopups, profile: state.profile,
     };
     const res = await JZ.syncNow(settings, local);
     settings.gistId = res.gistId;
@@ -272,15 +275,18 @@ async function doSync(kind) {
     const mPpl = JZ.mergeList(state.allPeople, res.people || []);
     const mCmt = JZ.mergeList(state.allComments, res.comments || []);
     const mRec = JZ.mergeList(state.allRecurring, res.recurring || []);
+    const mTopups = JZ.mergeList(state.allTransitTopups, res.transitTopups || []);
     const lateData = mRecords.length !== res.records.length || mCats.length !== res.categories.length
       || mLeds.length !== (res.ledgers || []).length || mPpl.length !== (res.people || []).length
-      || mCmt.length !== (res.comments || []).length || mRec.length !== (res.recurring || []).length;
+      || mCmt.length !== (res.comments || []).length || mRec.length !== (res.recurring || []).length
+      || mTopups.length !== (res.transitTopups || []).length;
     state.allRecords = mRecords;
     state.allCategories = mCats;
     state.allLedgers = mLeds;
     state.allPeople = mPpl;
     state.allComments = mCmt;
     state.allRecurring = mRec;
+    state.allTransitTopups = mTopups;
     if (res.profile && (!state.profile || (res.profile.updatedAt || 0) > (state.profile.updatedAt || 0))) state.profile = res.profile;
     persist();
     reload();
@@ -1111,4 +1117,4 @@ function brandCardHtml(g, icon) {
     <span class="ramt expense">¥${fmt(g.amount)}</span>
   </div>`;
 }
-
+

@@ -54,7 +54,7 @@
   async function readLedger(gistId, token) {
     const g = await gh('/gists/' + encodeURIComponent(gistId), {}, token);
     const f = g.files && g.files[GIST_FILE];
-    if (!f) return { records: [], categories: [], ledgers: [] };
+    if (!f) return { records: [], categories: [], ledgers: [], transitTopups: [] };
     let text = f.content;
     if (text == null || f.truncated) {
       // 大文件在 API 响应里会被截断，改用 raw 地址读完整内容
@@ -62,7 +62,7 @@
       if (!resp.ok) throw new Error('读取云端账本内容失败 (HTTP ' + resp.status + ')');
       text = await resp.text();
     }
-    if (!text) return { records: [], categories: [], ledgers: [], people: [] };
+    if (!text) return { records: [], categories: [], ledgers: [], people: [], transitTopups: [] };
     let data;
     try { data = JSON.parse(text); }
     catch (e) { throw new Error('云端账本内容解析失败，已中止同步以保护数据'); }
@@ -71,6 +71,7 @@
     }
     if (!Array.isArray(data.ledgers)) data.ledgers = [];
     if (!Array.isArray(data.people)) data.people = [];
+    if (!Array.isArray(data.transitTopups)) data.transitTopups = [];
     return data;
   }
 
@@ -109,11 +110,12 @@
       people: local.people || [],
       comments: local.comments || [],
       recurring: local.recurring || [],
+      transitTopups: local.transitTopups || [],
       profile: local.profile || null,
     };
     if (!gistId) {
       gistId = await createLedger(payload, settings.token);
-      return { gistId, records: payload.records, categories: payload.categories, ledgers: payload.ledgers, people: payload.people, comments: payload.comments, recurring: payload.recurring, profile: payload.profile, created: true };
+      return { gistId, records: payload.records, categories: payload.categories, ledgers: payload.ledgers, people: payload.people, comments: payload.comments, recurring: payload.recurring, transitTopups: payload.transitTopups, profile: payload.profile, created: true };
     }
     const remote = await readLedger(gistId, settings.token);
     const records = mergeList(local.records, remote.records);
@@ -122,6 +124,7 @@
     const people = mergeList(local.people, remote.people);
     const comments = mergeList(local.comments, remote.comments);
     const recurring = mergeList(local.recurring, remote.recurring);
+    const transitTopups = mergeList(local.transitTopups, remote.transitTopups);
     let profile = local.profile || null;
     if (remote.profile && (!profile || (remote.profile.updatedAt || 0) > (profile.updatedAt || 0))) profile = remote.profile;
     /* 系统示例分类（seed-*）：任何一端删除即永久删除，防止新设备播种后复活 */
@@ -146,9 +149,10 @@
     payload.people = people;
     payload.comments = comments;
     payload.recurring = recurring;
+    payload.transitTopups = transitTopups;
     payload.profile = profile;
     await writeLedger(gistId, payload, settings.token);
-    return { gistId, records, categories, ledgers, people, comments, recurring, profile, created: false };
+    return { gistId, records, categories, ledgers, people, comments, recurring, transitTopups, profile, created: false };
   }
 
   async function readLedgerById(gistId) {

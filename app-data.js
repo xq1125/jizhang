@@ -145,7 +145,8 @@ function archiveCutoff() {
 async function runArchive() {
   if (!settings.token) { toast('先配置 GitHub Token', true); return; }
   const cutoff = archiveCutoff();
-  const old = state.allRecords.filter((r) => r.date < cutoff);
+  /* 公交卡乘车记录保留在主数据里，归档后仍能准确计算余额 */
+  const old = state.allRecords.filter((r) => r.date < cutoff && !r.transitCardId);
   if (!old.length) { toast('没有超过 12 个月的数据可归档', true); return; }
   const ok = await askConfirm(`📦 归档 ${old.length} 条 12 个月前（${cutoff.slice(0, 7)} 之前）的记录\n\n主账本瘦身、日常同步更快；\n归档数据可随时"载入"，搜索全时段和年度总结仍包含它们。`);
   if (!ok) return;
@@ -281,7 +282,8 @@ async function runCloudBackup(manual) {
     const data = {
       app: 'jizhang-backup', version: 1, exportedAt: Date.now(),
       records: state.allRecords, categories: state.allCategories, ledgers: state.allLedgers,
-      people: state.allPeople, comments: state.allComments, profile: state.profile,
+      people: state.allPeople, comments: state.allComments,
+      transitTopups: state.allTransitTopups, profile: state.profile,
     };
     settings.backupGistId = await JZ.writeBackup(settings.token, settings.backupGistId, JSON.stringify(data));
     settings.lastBackupMonth = todayStr().slice(0, 7);
@@ -307,6 +309,7 @@ async function restoreFromCloud() {
   state.allLedgers = JZ.mergeList(state.allLedgers, data.ledgers || []);
   state.allPeople = JZ.mergeList(state.allPeople, data.people || []);
   state.allComments = JZ.mergeList(state.allComments, data.comments || []);
+  state.allTransitTopups = JZ.mergeList(state.allTransitTopups, data.transitTopups || []);
   if (!persist()) return;
   rebuildMirrors();
   reload();
@@ -318,7 +321,8 @@ function backupExport() {
   const data = {
     app: 'jizhang-backup', version: 1, exportedAt: Date.now(),
     records: state.allRecords, categories: state.allCategories, ledgers: state.allLedgers,
-    people: state.allPeople, comments: state.allComments, profile: state.profile,
+    people: state.allPeople, comments: state.allComments,
+    transitTopups: state.allTransitTopups, profile: state.profile,
   };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -358,6 +362,7 @@ function backupImport() {
     state.allLedgers = JZ.mergeList(state.allLedgers, data.ledgers || []);
     state.allPeople = JZ.mergeList(state.allPeople, data.people || []);
     state.allComments = JZ.mergeList(state.allComments, data.comments || []);
+    state.allTransitTopups = JZ.mergeList(state.allTransitTopups, data.transitTopups || []);
     if (data.profile && (!state.profile || (data.profile.updatedAt || 0) > (state.profile.updatedAt || 0))) state.profile = data.profile;
     if (!persist()) return;
     rebuildMirrors();
@@ -370,7 +375,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v166 · 2026-12-09';
+const APP_VER = 'v167 · 2026-12-29';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {
@@ -455,6 +460,7 @@ function renderSettings() {
   }).join('') || '<div class="dp-empty">还没有周期账单</div>';
   initExportState();
   view.innerHTML = `
+    ${transitSettingsHtml()}
     <div class="card">
       <div class="chart-title">周期账单</div>
       ${recRows}
@@ -731,5 +737,6 @@ function renderSettings() {
       toast(`已恢复分类「${c.name}」`);
     };
   });
+  bindTransitSettings(view);
 }
-
+

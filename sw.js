@@ -1,5 +1,5 @@
 /* 记账本 Service Worker —— 缓存应用外壳，离线可用；GitHub API 不拦截 */
-const VERSION = 'jizhang-v166';
+const VERSION = 'jizhang-v167';
 const SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const SHELL = [
   './app-core.js',
   './app-nav.js',
   './app-views.js',
+  './app-transit.js',
   './app-data.js',
   './app-boot.js',
   './sync.js',

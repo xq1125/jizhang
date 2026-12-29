@@ -412,7 +412,7 @@ function drawBars(ctx, cols, W, H, hoverIdx) {
 }
 
 const legendState = { exp: false, inc: false };
-const setExpand = { ledgers: false, people: false };
+const setExpand = { ledgers: false, people: false, transit: false };
 
 function renderStats() {
   const view = $('#view');
@@ -996,4 +996,4 @@ function addShareComment(recId, val) {
   toast('已贴上 ' + val);
   renderShare();
 }
-
+

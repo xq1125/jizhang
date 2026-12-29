@@ -143,6 +143,7 @@ window.addEventListener('appinstalled', () => {
     state.allPeople = d0.people;
     state.allComments = d0.comments;
     state.allRecurring = d0.recurring;
+    state.allTransitTopups = d0.transitTopups;
     state.profile = d0.profile;
     const h = location.hash.replace('#', '');
     if (['add', 'list', 'stats', 'share', 'set'].includes(h)) state.tab = h;
