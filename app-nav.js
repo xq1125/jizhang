@@ -905,7 +905,7 @@ function calcExpr(s) {
   if (!/^[\d.+\-*/() ]+$/.test(s)) return null;
   try {
     const v = Function('"use strict";return (' + s + ')')();
-    if (typeof v === 'number' && isFinite(v) && v > 0) return Math.round(v * 100) / 100;
+    if (typeof v === 'number' && isFinite(v) && v >= 0) return Math.round(v * 100) / 100;
   } catch (e) { /* ignore */ }
   return null;
 }
@@ -1194,7 +1194,7 @@ async function addCategory() {
 function formPayload() {
   const f = state.form;
   const amount = f.amount.trim();
-  if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) { toast('请输入正确的金额（大于0，最多两位小数）', true); return null; }
+  if (!/^\d+(\.\d{1,2})?$/.test(amount)) { toast('请输入正确的金额（0 或更大，最多两位小数）', true); return null; }
   if (!f.categoryId) { toast('请选择一个分类', true); return null; }
   if (!f.date) { toast('请选择日期', true); return null; }
   const cat = state.categories.find((c) => c.id === f.categoryId);
@@ -1337,4 +1337,3 @@ function bindTripJumps(view) {
     el.onclick = () => { sfx('tap'); jumpToLedger(el.dataset.tripjump, el.dataset.tripdate); };
   });
 }
-

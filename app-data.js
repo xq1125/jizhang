@@ -375,7 +375,7 @@ function backupImport() {
   inp.click();
 }
 
-const APP_VER = 'v168 · 2026-12-29';
+const APP_VER = 'v169 · 2026-12-29';
 
 /* ---------------- 设置 ---------------- */
 function renderSettings() {

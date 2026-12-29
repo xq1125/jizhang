@@ -156,6 +156,16 @@ const server = http.createServer((req, res) => {
     const afterUndo = await evaluate(`({balance:document.querySelector('#transit-balance')?.textContent,expense:state.stats.expense,rideDeleted:state.allRecords.find(x=>x.transitCardId)?.deleted})`);
     check('撤销删除后余额和总账恢复', afterUndo.balance === '¥98.00' && afterUndo.expense === 200 && afterUndo.rideDeleted === false, afterUndo);
 
+    await click('[data-tab="add"]');
+    await sleep(300);
+    await evaluate(`(()=>{openForm(null);return true;})()`);
+    await sleep(300);
+    await evaluate(`(()=>{const a=document.querySelector('#amount');a.value='0';a.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#f-date').value='2026-12-29';document.querySelector('#f-date').dispatchEvent(new Event('change',{bubbles:true}));const n=document.querySelector('#f-note');n.value='免费赠品';n.dispatchEvent(new Event('input',{bubbles:true}));return true;})()`);
+    await click('#btn-save');
+    await sleep(700);
+    const zero = await evaluate(`(()=>{const r=state.allRecords.find(x=>x.note==='免费赠品');return {amount:r&&r.amount,count:state.allRecords.length,expense:state.stats.expense,calc:calcExpr('10-10'),transitZero:parseTransitAmount('0')};})()`);
+    check('记一笔支持 0 元和结果为 0 的算式', zero.amount === 0 && zero.calc === 0 && zero.transitZero === 0 && zero.expense === 200, zero);
+
     check('浏览器无脚本报错', errors.length === 0, errors);
     console.log('SCREENSHOTS', shot1, shot2);
     console.log('RESULT', fails.length ? 'FAILED: ' + fails.join(', ') : 'OK');

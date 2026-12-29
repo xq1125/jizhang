@@ -91,7 +91,7 @@ function parseTransitAmount(raw) {
   if (calc != null) s = String(calc);
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
   const cents = Math.round(Number(s) * 100);
-  return cents > 0 ? cents : null;
+  return cents >= 0 ? cents : null;
 }
 
 function openTransitForm(kind) {
@@ -160,7 +160,7 @@ function openTransitForm(kind) {
 
   saveBtn.onclick = () => {
     const cents = parseTransitAmount(amtEl.value);
-    if (cents == null) { toast('请输入正确的金额（大于0，最多两位小数）', true); amtEl.focus(); return; }
+    if (cents == null) { toast('请输入正确的金额（0 或更大，最多两位小数）', true); amtEl.focus(); return; }
     const date = dateEl.value;
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('请选择日期', true); return; }
     const note = noteEl.value.trim().slice(0, 60);
