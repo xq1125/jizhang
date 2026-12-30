@@ -1,5 +1,5 @@
 /* 记账本 Service Worker —— 缓存应用外壳，离线可用；GitHub API 不拦截 */
-const VERSION = 'jizhang-v172';
+const VERSION = 'jizhang-v173';
 const SHELL = [
   './',
   './index.html',
@@ -12,8 +12,8 @@ const SHELL = [
   './app-boot.js',
   './sync.js',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './icons/icon-192-classic.png',
+  './icons/icon-512-classic.png',
 ];
 
 self.addEventListener('install', (e) => {
